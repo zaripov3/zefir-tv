@@ -1,0 +1,3867 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#061619" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="zEfir" />
+  <title>zEfir — Jonli Telekanallar &amp; Dastur</title>
+  <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.15/dist/hls.min.js"></script>
+  <style>
+    :root {
+      --bg-main: #041016;
+      --bg-elevated: rgba(8, 26, 36, 0.94);
+      --bg-card: rgba(12, 34, 46, 0.42);
+      --bg-card-hover: rgba(18, 49, 66, 0.62);
+      --border: rgba(56, 224, 208, 0.22);
+      --border-strong: rgba(56, 224, 208, 0.5);
+      --text-main: #f3fbfa;
+      --text-muted: #98c3bf;
+      --turquoise: #14b8a6;
+      --turquoise-glow: #38e0d0;
+      --gold: #f59e0b;
+      --danger: #ef4444;
+      --radius-lg: 22px;
+      --radius-md: 16px;
+      --radius-sm: 12px;
+      --shadow-soft: 0 14px 36px rgba(0, 0, 0, 0.42);
+    }
+
+    body.light-mode {
+      --bg-main: #e5dfd3;
+      --bg-elevated: rgba(242, 237, 227, 0.96);
+      --bg-card: rgba(255, 252, 246, 0.72);
+      --bg-card-hover: rgba(255, 252, 246, 0.92);
+      --border: rgba(15, 118, 110, 0.22);
+      --border-strong: rgba(15, 118, 110, 0.46);
+      --text-main: #1b2426;
+      --text-muted: #526266;
+    }
+
+    body.light-mode.light-warm { --bg-main: #dfd4c3; }
+    body.light-mode.light-sky  { --bg-main: #d4dfe6; }
+    body.light-mode.light-mint { --bg-main: #d4e2da; }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    .hidden { display: none !important; }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      min-height: 100vh;
+      overflow-x: hidden;
+      padding-bottom: 94px;
+      transition: background-color 0.3s ease, color 0.3s ease;
+    }
+
+    /* NATIONAL GIRIH + IKAT WALLPAPER & AMBIENT AURORA */
+    .bg-ambient {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+      background-image:
+        radial-gradient(circle at 20% 18%, rgba(45, 212, 191, 0.14), transparent 46%),
+        radial-gradient(circle at 82% 78%, rgba(245, 158, 11, 0.11), transparent 48%),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96' viewBox='0 0 96 96'%3E%3Cg fill='none' stroke='%232dd4bf' stroke-opacity='0.11' stroke-width='1'%3E%3Cpolygon points='48,6 60,36 90,48 60,60 48,90 36,60 6,48 36,36'/%3E%3Crect x='24' y='24' width='48' height='48' transform='rotate(45 48 48)'/%3E%3Ccircle cx='48' cy='48' r='10'/%3E%3C/g%3E%3C/svg%3E");
+      background-size: auto, auto, 96px 96px;
+    }
+
+    body.light-mode .bg-ambient {
+      background-image:
+        radial-gradient(circle at 20% 18%, rgba(15, 118, 110, 0.09), transparent 48%),
+        radial-gradient(circle at 82% 78%, rgba(180, 83, 9, 0.08), transparent 48%),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96' viewBox='0 0 96 96'%3E%3Cg fill='none' stroke='%230f766e' stroke-opacity='0.11' stroke-width='1'%3E%3Cpolygon points='48,6 60,36 90,48 60,60 48,90 36,60 6,48 36,36'/%3E%3Crect x='24' y='24' width='48' height='48' transform='rotate(45 48 48)'/%3E%3Ccircle cx='48' cy='48' r='10'/%3E%3C/g%3E%3C/svg%3E");
+    }
+
+    .bg-orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(70px);
+      opacity: 0.35;
+      animation: floatOrb 16s ease-in-out infinite alternate;
+    }
+    .bg-orb-1 { width: 320px; height: 320px; background: #14b8a6; top: -80px; left: -60px; }
+    .bg-orb-2 { width: 280px; height: 280px; background: #0ea5e9; bottom: 8%; right: -60px; animation-delay: -5s; }
+    .bg-orb-3 { width: 220px; height: 220px; background: #f59e0b; top: 42%; left: 38%; opacity: 0.16; animation-delay: -10s; }
+    @keyframes floatOrb {
+      from { transform: translate(0, 0) scale(1); }
+      to   { transform: translate(28px, -22px) scale(1.08); }
+    }
+
+    .app-shell {
+      position: relative;
+      z-index: 1;
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 12px 14px;
+    }
+
+    /* TOPBAR */
+    .topbar {
+      background: rgba(8, 26, 36, 0.56);
+      backdrop-filter: blur(16px) saturate(150%);
+      -webkit-backdrop-filter: blur(16px) saturate(150%);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow-soft);
+    }
+    body.light-mode .topbar { background: rgba(255, 252, 246, 0.72); }
+
+    .topbar-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      user-select: none;
+    }
+    .brand.logo-bounce { animation: logoBounce 0.42s cubic-bezier(0.22, 1, 0.36, 1); }
+    @keyframes logoBounce {
+      0% { transform: scale(1); }
+      40% { transform: scale(0.92); }
+      75% { transform: scale(1.05); }
+      100% { transform: scale(1); }
+    }
+
+    .brand-logo { width: 44px; height: 44px; flex-shrink: 0; }
+    .brand-title-row { display: flex; align-items: center; gap: 7px; }
+    .brand-name { font-size: 21px; font-weight: 900; letter-spacing: -0.5px; }
+    .brand-e {
+      background: linear-gradient(135deg, #2dd4bf, #f59e0b);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .live-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 8px;
+      border-radius: 99px;
+      font-size: 10px;
+      font-weight: 900;
+      background: rgba(239, 68, 68, 0.18);
+      border: 1px solid rgba(239, 68, 68, 0.45);
+      color: #f87171;
+    }
+    .live-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #ef4444;
+      animation: pulseDot 1.3s infinite;
+    }
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.75); }
+    }
+    .brand-sub { font-size: 11.5px; color: var(--text-muted); font-weight: 600; margin-top: 2px; }
+
+    .topbar-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .search-box {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 14px;
+      background: rgba(4, 15, 22, 0.42);
+      border: 1px solid var(--border);
+    }
+    body.light-mode .search-box { background: rgba(255, 255, 255, 0.78); }
+    .search-box input {
+      width: 100%;
+      border: none;
+      background: transparent;
+      color: var(--text-main);
+      font-size: 13px;
+      outline: none;
+    }
+
+    .clock-pill {
+      padding: 8px 12px;
+      border-radius: 14px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      font-family: ui-monospace, monospace;
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--turquoise-glow);
+      flex-shrink: 0;
+    }
+    body.light-mode .clock-pill { color: #0f766e; }
+
+    .icon-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 13px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-main);
+      font-size: 16px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.16s ease, border-color 0.2s ease, background 0.2s ease;
+    }
+    .icon-btn:hover { border-color: var(--border-strong); background: var(--bg-card-hover); }
+    .icon-btn:active { transform: scale(0.92); }
+
+    /* CHIPS & GRIDS */
+    .chips-row {
+      display: flex;
+      gap: 7px;
+      overflow-x: auto;
+      padding: 2px 2px 12px;
+      scrollbar-width: none;
+    }
+    .chips-row::-webkit-scrollbar { display: none; }
+
+    .chip {
+      padding: 7px 13px;
+      border-radius: 99px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      backdrop-filter: blur(10px);
+      color: var(--text-main);
+      font-size: 12.5px;
+      font-weight: 700;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .chip.active {
+      background: linear-gradient(135deg, #2dd4bf, #0ea5e9);
+      color: #031217;
+      border-color: transparent;
+      font-weight: 800;
+      box-shadow: 0 6px 18px rgba(45, 212, 191, 0.3);
+    }
+
+    .channels-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 11px;
+    }
+    @media (min-width: 680px) {
+      .channels-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+    }
+    @media (min-width: 980px) {
+      .channels-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    }
+    .channels-grid.layout-single { grid-template-columns: 1fr !important; }
+    .channels-grid.layout-compact { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+    @media (min-width: 760px) {
+      .channels-grid.layout-compact { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+    }
+
+    .ch-card {
+      background: var(--bg-card);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      cursor: pointer;
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+      animation: cardPopIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+      animation-delay: calc(var(--i, 0) * 22ms);
+    }
+    .ch-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--border-strong);
+      background: var(--bg-card-hover);
+      box-shadow: 0 12px 26px rgba(0, 0, 0, 0.28);
+    }
+    .ch-card:active { transform: scale(0.97); }
+    .ch-card.pinned { border-color: rgba(245, 158, 11, 0.55); }
+
+    .ch-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+    }
+    .ch-badge-num {
+      font-size: 10.5px;
+      font-weight: 800;
+      color: var(--text-muted);
+      background: rgba(255, 255, 255, 0.06);
+      padding: 2px 7px;
+      border-radius: 7px;
+    }
+    .ch-card-actions { display: flex; gap: 3px; }
+    .ch-mini-btn {
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      border: 1px solid transparent;
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text-muted);
+      font-size: 11px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .ch-mini-btn:hover { color: var(--text-main); border-color: var(--border); }
+    .ch-mini-btn.active-fav { color: #fbbf24; background: rgba(245, 158, 11, 0.16); }
+    .ch-mini-btn.active-pin { color: #2dd4bf; background: rgba(45, 212, 191, 0.16); }
+
+    .ch-logo-wrap { display: flex; align-items: center; justify-content: center; padding: 6px 0; }
+    .ch-logo {
+      width: 64px;
+      height: 52px;
+      border-radius: 15px;
+      color: #fff;
+      font-size: 14px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 4px 6px;
+      position: relative;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.3);
+    }
+    .ch-logo img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.45));
+    }
+    .ch-logo svg {
+      width: 100%;
+      height: 100%;
+    }
+    .drawer-ch-logo {
+      width: 44px;
+      height: 36px;
+      border-radius: 10px;
+      padding: 3px 4px;
+      flex-shrink: 0;
+    }
+
+    .ch-name { font-size: 13.5px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .ch-desc { font-size: 11px; color: var(--text-muted); line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .ch-now-prog { font-size: 10.5px; font-weight: 700; color: var(--turquoise-glow); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    body.light-mode .ch-now-prog { color: #0f766e; }
+
+    .ch-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-top: auto;
+      padding-top: 4px;
+      font-size: 10px;
+      font-weight: 800;
+      color: var(--text-muted);
+    }
+
+    .ch-status-pill {
+      padding: 2px 7px;
+      border-radius: 99px;
+      font-size: 9.5px;
+      font-weight: 800;
+    }
+    .ch-status-pill.live { background: rgba(45, 212, 191, 0.14); color: var(--turquoise-glow); }
+    body.light-mode .ch-status-pill.live { color: #0f766e; }
+    .ch-status-pill.ok { background: rgba(16, 185, 129, 0.2); color: #34d399; }
+    .ch-status-pill.fail { background: rgba(239, 68, 68, 0.2); color: #f87171; }
+    .ch-status-pill.checking { background: rgba(245, 158, 11, 0.2); color: #fbbf24; }
+
+    /* CATEGORIES BIG GRID */
+    .cats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+    @media (min-width: 680px) { .cats-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+
+    .cat-big-card {
+      background: var(--bg-card);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 18px 14px;
+      text-align: center;
+      cursor: pointer;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+      animation: cardPopIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+      animation-delay: calc(var(--i, 0) * 30ms);
+    }
+    .cat-big-card:hover { transform: translateY(-3px); border-color: var(--border-strong); }
+    .cat-big-icon { font-size: 30px; margin-bottom: 6px; }
+    .cat-big-title { font-size: 14px; font-weight: 800; }
+    .cat-big-count { font-size: 11.5px; color: var(--text-muted); margin-top: 3px; font-weight: 600; }
+
+    .section-divider-title {
+      font-size: 14px;
+      font-weight: 900;
+      letter-spacing: 0.2px;
+      color: var(--text-main);
+      margin: 18px 0 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .section-divider-sub {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    /* SETTINGS, EPG, CALENDAR */
+    .subtabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 5px;
+      margin-bottom: 12px;
+    }
+    .subtab-btn {
+      padding: 9px 10px;
+      border-radius: 12px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .subtab-btn.active {
+      background: linear-gradient(135deg, #2dd4bf, #0ea5e9);
+      color: #031217;
+    }
+
+    .settings-card {
+      background: var(--bg-card);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .settings-title { font-size: 14.5px; font-weight: 800; margin-bottom: 4px; }
+    .settings-sub { font-size: 12px; color: var(--text-muted); line-height: 1.45; margin-bottom: 10px; }
+
+    .pill-group { display: flex; flex-wrap: wrap; gap: 7px; }
+    .pill-btn, .signal-btn {
+      padding: 8px 13px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text-main);
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .pill-btn.active, .signal-btn.active {
+      background: linear-gradient(135deg, #2dd4bf, #0ea5e9);
+      color: #031217;
+      border-color: transparent;
+      font-weight: 800;
+    }
+    .signal-btn.gold { border-color: rgba(245, 158, 11, 0.45); color: #fbbf24; }
+    body.light-mode .signal-btn.gold { color: #b45309; }
+    .signal-summary { font-size: 12px; font-weight: 700; color: var(--turquoise-glow); }
+    body.light-mode .signal-summary { color: #0f766e; }
+
+    .note-input {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: rgba(4, 15, 22, 0.42);
+      color: var(--text-main);
+      font-size: 13px;
+      outline: none;
+      margin-bottom: 8px;
+      font-family: inherit;
+    }
+    body.light-mode .note-input { background: rgba(255, 255, 255, 0.85); }
+
+    .btn-primary {
+      padding: 9px 15px;
+      border-radius: 12px;
+      border: none;
+      background: linear-gradient(135deg, #2dd4bf, #0ea5e9);
+      color: #031217;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.2s ease;
+    }
+    .btn-primary:active { transform: scale(0.95); }
+
+    .recent-clear-btn {
+      padding: 4px 9px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text-muted);
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .recent-clear-btn:hover { color: var(--text-main); border-color: var(--border-strong); }
+
+    .epg-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 9px 10px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.03);
+      margin-top: 7px;
+    }
+    .epg-time { font-family: ui-monospace, monospace; font-size: 12px; font-weight: 800; color: var(--turquoise-glow); }
+    body.light-mode .epg-time { color: #0f766e; }
+    .epg-show { flex: 1; font-size: 12.5px; font-weight: 700; min-width: 0; }
+
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+    }
+    .cal-day {
+      aspect-ratio: 1;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.04);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .cal-day.selected {
+      background: linear-gradient(135deg, #2dd4bf, #0ea5e9);
+      color: #031217;
+      border-color: transparent;
+      font-weight: 900;
+    }
+    .cal-day.has-note { border-color: var(--gold); box-shadow: inset 0 0 0 1px var(--gold); }
+
+    .ceo-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+    }
+    .ceo-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .ceo-pill {
+      padding: 3px 8px;
+      border-radius: 8px;
+      background: rgba(245, 158, 11, 0.18);
+      color: #fbbf24;
+      font-size: 10px;
+      font-weight: 900;
+    }
+    body.light-mode .ceo-pill { color: #b45309; }
+
+    .empty-state {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 36px 16px;
+      border-radius: var(--radius-md);
+      background: var(--bg-card);
+      border: 1px dashed var(--border);
+      color: var(--text-muted);
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .ai-history-panel {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    /* KEYFRAME ANIMATIONS */
+    .view-animate { animation: viewFadeIn 0.24s cubic-bezier(0.22, 1, 0.36, 1) both; }
+    @keyframes viewFadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes cardPopIn {
+      from { opacity: 0; transform: translateY(10px) scale(0.97); }
+      to   { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes drawerPop {
+      from { opacity: 0; transform: scale(0.9) translateY(14px); }
+      to   { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    @keyframes playerSlideUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes navPop {
+      0% { transform: scale(0.88); }
+      60% { transform: scale(1.06); }
+      100% { transform: scale(1); }
+    }
+    @keyframes backdropFade { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes modalPop {
+      from { opacity: 0; transform: scale(0.94) translateY(10px); }
+      to   { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    @keyframes toastPop {
+      from { opacity: 0; transform: translate(-50%, 12px); }
+      to   { opacity: 1; transform: translate(-50%, 0); }
+    }
+
+    /* FLOATING AI BUTTON (CREATIVE FLUTED ZEFIR SHAPE) */
+    .ai-fab {
+      position: fixed;
+      right: 16px;
+      bottom: 82px;
+      z-index: 75;
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(45, 212, 191, 0.48);
+      background: radial-gradient(circle at 30% 25%, rgba(16, 46, 56, 0.96), rgba(5, 18, 24, 0.96));
+      color: #f4f7f7;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.52), 0 0 18px rgba(45, 212, 191, 0.28);
+      cursor: grab;
+      user-select: none;
+      touch-action: none;
+      transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+
+    body.light-mode .ai-fab {
+      background: radial-gradient(circle at 30% 25%, #233840, #0d1d24);
+      border-color: rgba(15, 118, 110, 0.55);
+      box-shadow: 0 10px 24px rgba(35, 31, 26, 0.24), 0 0 14px rgba(15, 118, 110, 0.22);
+    }
+
+    .ai-fab:hover {
+      transform: scale(1.08) translateY(-2px);
+      border-color: var(--turquoise-glow);
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.58), 0 0 24px rgba(45, 212, 191, 0.42);
+    }
+    .ai-fab:active { cursor: grabbing; transform: scale(0.93); }
+
+    .ai-drawer {
+      position: fixed;
+      right: 12px;
+      bottom: 84px;
+      z-index: 85;
+      width: min(440px, calc(100vw - 24px));
+      height: min(580px, calc(100vh - 110px));
+      border-radius: 24px;
+      background: linear-gradient(165deg, rgba(8, 28, 38, 0.97), rgba(4, 16, 23, 0.98));
+      backdrop-filter: blur(24px) saturate(150%);
+      -webkit-backdrop-filter: blur(24px) saturate(150%);
+      border: 1px solid var(--border-strong);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.68), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      transform-origin: bottom right;
+      animation: drawerPop 0.26s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    body.light-mode .ai-drawer {
+      background: linear-gradient(165deg, rgba(242, 237, 227, 0.98), rgba(232, 225, 213, 0.98));
+      box-shadow: 0 22px 54px rgba(45, 36, 24, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.7);
+    }
+
+    .ai-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 13px 15px;
+      background: rgba(255, 255, 255, 0.03);
+      border-bottom: 1px solid var(--border);
+      font-size: 13.5px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+    .ceo-name {
+      font-size: 12px;
+      font-weight: 800;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .ceo-badge {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #2dd4bf, #f59e0b);
+      color: #051316;
+      font-size: 10px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    /* BOTTOM NAV */
+    .bottom-nav {
+      position: fixed;
+      left: 50%;
+      bottom: 12px;
+      transform: translateX(-50%);
+      width: min(440px, calc(100% - 24px));
+      z-index: 45;
+      background: rgba(7, 23, 34, 0.52);
+      backdrop-filter: blur(14px) saturate(150%);
+      -webkit-backdrop-filter: blur(14px) saturate(150%);
+      border: 1px solid rgba(56, 224, 208, 0.34);
+      border-radius: 25px;
+      padding: 6px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    }
+
+    body.light-mode .bottom-nav { background: rgba(232, 242, 241, 0.58); }
+
+    .nav-btn {
+      height: 48px;
+      border-radius: 19px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), background 0.22s ease, color 0.22s ease, box-shadow 0.22s ease;
+    }
+
+    .nav-btn:hover:not(.active) { color: var(--text-main); background: rgba(255, 255, 255, 0.06); }
+    .nav-btn:active { transform: scale(0.9); }
+
+    .nav-btn.active {
+      background: linear-gradient(135deg, #2dd4bf, #0ea5e9);
+      color: #031217;
+      box-shadow: 0 8px 20px rgba(45, 212, 191, 0.38);
+      animation: navPop 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .nav-btn svg { width: 22px; height: 22px; }
+
+    /* YOUTUBE-STYLE PLAYER MODAL */
+    .player-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      background: var(--bg-main);
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+      animation: playerSlideUp 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: inset 0.25s ease, height 0.25s ease, border-radius 0.25s ease;
+    }
+
+    .player-modal.mini-mode {
+      inset: auto 12px 76px 12px;
+      max-width: 420px;
+      margin: 0 auto;
+      height: 74px;
+      border-radius: 18px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-elevated);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.6);
+      overflow: hidden;
+      flex-direction: row;
+      align-items: center;
+    }
+
+    .player-modal.mini-mode .yt-layout {
+      flex-direction: row;
+      align-items: center;
+      width: 100%;
+      padding: 6px;
+      gap: 10px;
+    }
+
+    .player-modal.mini-mode .yt-video-stage {
+      width: 104px;
+      height: 60px;
+      border-radius: 10px;
+      aspect-ratio: auto;
+      flex-shrink: 0;
+    }
+
+    .player-modal.mini-mode .yt-overlay,
+    .player-modal.mini-mode .yt-actions-row,
+    .player-modal.mini-mode .yt-side-col { display: none !important; }
+
+    .player-modal.mini-mode .yt-main-col {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+    }
+
+    .player-modal.mini-mode .yt-info-bar {
+      padding: 0;
+      border: none;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .yt-layout {
+      display: flex;
+      flex-direction: column;
+      max-width: 1240px;
+      width: 100%;
+      margin: 0 auto;
+      flex: 1;
+    }
+
+    @media (min-width: 900px) {
+      .player-modal:not(.mini-mode) .yt-layout {
+        flex-direction: row;
+        padding: 16px;
+        gap: 16px;
+      }
+      .player-modal:not(.mini-mode) .yt-main-col { flex: 1; min-width: 0; }
+      .player-modal:not(.mini-mode) .yt-side-col { width: 340px; flex-shrink: 0; }
+    }
+
+    .yt-video-stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #000;
+      overflow: hidden;
+      box-shadow: 0 0 44px rgba(45, 212, 191, 0.22);
+    }
+
+    @media (min-width: 900px) {
+      .yt-video-stage { border-radius: 16px; }
+    }
+
+    .yt-video-stage video {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      background: #000;
+      transition: filter 0.2s ease;
+    }
+
+    .yt-video-stage.fill-mode video { object-fit: cover; }
+
+    .yt-video-stage.pseudo-fs {
+      position: fixed !important;
+      inset: 0 !important;
+      width: 100vw !important;
+      height: 100vh !important;
+      aspect-ratio: auto !important;
+      z-index: 200 !important;
+      border-radius: 0 !important;
+    }
+
+    @media (orientation: portrait) {
+      .yt-video-stage.pseudo-fs {
+        width: 100vh !important;
+        height: 100vw !important;
+        top: 50% !important;
+        left: 50% !important;
+        right: auto !important;
+        bottom: auto !important;
+        transform: translate(-50%, -50%) rotate(90deg);
+      }
+    }
+
+    .yt-overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 12px 14px;
+      background: linear-gradient(180deg, rgba(0, 0, 0, 0.72) 0%, transparent 32%, transparent 65%, rgba(0, 0, 0, 0.82) 100%);
+      transition: opacity 0.25s ease;
+    }
+
+    .yt-overlay.auto-hidden { opacity: 0; pointer-events: none; }
+
+    .yt-top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .yt-top-left, .yt-top-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .yt-circle-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(0, 0, 0, 0.5);
+      color: #fff;
+      font-size: 15px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+    .yt-circle-btn:active { transform: scale(0.9); }
+
+    .yt-center-controls {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 24px;
+    }
+
+    .yt-play-btn {
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      border: none;
+      background: linear-gradient(135deg, #2dd4bf, #0ea5e9);
+      color: #031217;
+      font-size: 22px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+      transition: transform 0.15s ease;
+    }
+    .yt-play-btn:active { transform: scale(0.92); }
+
+    .yt-bottom-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .yt-live-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11.5px;
+      font-weight: 800;
+      color: #fff;
+      background: rgba(239, 68, 68, 0.85);
+      padding: 3px 9px;
+      border-radius: 99px;
+    }
+
+    .yt-vol-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .yt-vol-wrap input[type="range"] {
+      width: 78px;
+      accent-color: var(--turquoise-glow);
+    }
+
+    .yt-spinner {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 4px solid rgba(255, 255, 255, 0.2);
+      border-top-color: var(--turquoise-glow);
+      animation: spin 0.85s linear infinite;
+      pointer-events: none;
+    }
+    @keyframes spin { to { transform: translate(-50%, -50%) rotate(360deg); } }
+
+    .yt-error-box {
+      position: absolute;
+      inset: 0;
+      background: rgba(4, 15, 18, 0.88);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 16px;
+      text-align: center;
+      z-index: 5;
+    }
+
+    .yt-unlock-bar {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      z-index: 15;
+    }
+
+    .yt-info-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 14px 8px;
+    }
+
+    .yt-ch-title { font-size: 16px; font-weight: 900; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .yt-ch-meta { font-size: 12px; color: var(--text-muted); font-weight: 600; }
+
+    .yt-actions-row {
+      display: flex;
+      gap: 7px;
+      overflow-x: auto;
+      padding: 4px 14px 12px;
+      scrollbar-width: none;
+    }
+    .yt-actions-row::-webkit-scrollbar { display: none; }
+
+    .yt-act-pill {
+      padding: 7px 12px;
+      border-radius: 99px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-main);
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: transform 0.15s ease, border-color 0.18s ease;
+    }
+    .yt-act-pill:active { transform: scale(0.95); }
+    .yt-act-pill.active {
+      background: rgba(45, 212, 191, 0.22);
+      border-color: var(--turquoise-glow);
+      color: var(--turquoise-glow);
+    }
+
+    .yt-side-col {
+      padding: 0 14px 24px;
+    }
+
+    .yt-list-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+      font-size: 13.5px;
+      font-weight: 800;
+    }
+
+    .yt-list-search {
+      width: 150px;
+      padding: 6px 10px;
+      border-radius: 99px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-main);
+      font-size: 12px;
+      outline: none;
+    }
+
+    .player-drawer-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      max-height: 460px;
+      overflow-y: auto;
+    }
+
+    .drawer-ch-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: 12px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      cursor: pointer;
+      transition: transform 0.15s ease, border-color 0.18s ease;
+    }
+    .drawer-ch-item:hover { border-color: var(--border-strong); transform: translateX(2px); }
+    .drawer-ch-item.active {
+      border-color: var(--turquoise-glow);
+      background: rgba(45, 212, 191, 0.16);
+    }
+
+    /* MODALS (URL EDIT, AUTO-M3U, SYNC) */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 140;
+      background: rgba(2, 10, 16, 0.78);
+      backdrop-filter: blur(12px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      animation: backdropFade 0.2s ease both;
+    }
+
+    .modal-card {
+      width: min(460px, 100%);
+      max-height: 86vh;
+      overflow-y: auto;
+      padding: 18px;
+      border-radius: 22px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      box-shadow: 0 24px 56px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+      animation: modalPop 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .modal-title { font-size: 15.5px; font-weight: 800; }
+
+    .m3u-pack-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 13px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.04);
+      margin-bottom: 8px;
+    }
+
+    /* TV REMOTE CHANNEL NUMBER OSD */
+    .tv-osd {
+      position: fixed;
+      top: 22px;
+      right: 22px;
+      z-index: 250;
+      padding: 10px 18px;
+      border-radius: 14px;
+      background: rgba(4, 19, 25, 0.94);
+      border: 2px solid var(--gold);
+      color: var(--gold);
+      font-family: ui-monospace, monospace;
+      font-size: 28px;
+      font-weight: 900;
+      letter-spacing: 3px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65);
+    }
+
+    .ai-messages {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(45, 212, 191, 0.35) transparent;
+    }
+
+    .ai-messages::-webkit-scrollbar { width: 5px; }
+    .ai-messages::-webkit-scrollbar-thumb {
+      background: rgba(45, 212, 191, 0.35);
+      border-radius: 99px;
+    }
+
+    .ai-msg-row {
+      display: flex;
+      align-items: flex-end;
+      gap: 8px;
+      width: 100%;
+      animation: cardPopIn 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .ai-msg-row.user { justify-content: flex-end; }
+    .ai-msg-row.bot { justify-content: flex-start; }
+
+    .ai-bot-avatar {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 25%, #163d47, #06161c);
+      border: 1px solid rgba(45, 212, 191, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.28);
+    }
+
+    .ai-bubble {
+      display: inline-block;
+      width: fit-content;
+      max-width: 82%;
+      padding: 10px 14px;
+      border-radius: 18px;
+      font-size: 13px;
+      line-height: 1.55;
+      word-break: break-word;
+      overflow-wrap: break-word;
+    }
+
+    .ai-bubble.user {
+      background: linear-gradient(135deg, #2dd4bf, #0ea5e9);
+      color: #031217;
+      font-weight: 700;
+      border-bottom-right-radius: 5px;
+      box-shadow: 0 6px 18px rgba(45, 212, 191, 0.25);
+    }
+
+    .ai-bubble.bot {
+      max-width: calc(100% - 36px);
+      background: rgba(16, 44, 58, 0.56);
+      border: 1px solid var(--border);
+      border-bottom-left-radius: 5px;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.2);
+    }
+
+    body.light-mode .ai-bubble.bot {
+      background: rgba(255, 252, 246, 0.88);
+      border-color: var(--border);
+      box-shadow: 0 4px 14px rgba(45, 36, 24, 0.08);
+    }
+
+    .ai-formatted-text p { margin: 0 0 6px 0; }
+    .ai-formatted-text p:last-child { margin-bottom: 0; }
+    .ai-formatted-text strong {
+      color: var(--turquoise-glow);
+      font-weight: 800;
+    }
+    body.light-mode .ai-formatted-text strong { color: #0f766e; }
+
+    .ai-bubble-foot {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 6px;
+      margin-top: 6px;
+      font-size: 10px;
+      color: var(--text-muted);
+    }
+
+    .ai-copy-mini {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      border-radius: 8px;
+      padding: 2px 7px;
+      font-size: 10px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .ai-copy-mini:hover {
+      color: var(--text-main);
+      border-color: var(--border-strong);
+    }
+
+    .ai-rec-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 9px;
+    }
+
+    .ai-sources-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 8px;
+      padding-top: 7px;
+      border-top: 1px dashed var(--border);
+    }
+
+    .ai-source-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 9px;
+      border-radius: 99px;
+      font-size: 10.5px;
+      font-weight: 700;
+      text-decoration: none;
+      color: var(--turquoise-glow);
+      background: rgba(45, 212, 191, 0.12);
+      border: 1px solid var(--border);
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    body.light-mode .ai-source-link { color: #0f766e; }
+
+    .ai-suggestions-bar {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding: 7px 10px 4px;
+      border-top: 1px solid var(--border);
+      scrollbar-width: none;
+    }
+    .ai-suggestions-bar::-webkit-scrollbar { display: none; }
+
+    .ai-sug-chip {
+      padding: 5px 10px;
+      border-radius: 99px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-main);
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: transform 0.14s ease, border-color 0.18s ease, background 0.18s ease;
+    }
+    .ai-sug-chip:hover {
+      border-color: var(--turquoise-glow);
+      background: rgba(45, 212, 191, 0.16);
+      transform: translateY(-1px);
+    }
+    .ai-sug-chip:active { transform: scale(0.95); }
+
+    .ai-typing {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 2px;
+    }
+    .ai-typing span {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--turquoise-glow);
+      animation: typingBounce 1s infinite ease-in-out;
+    }
+    .ai-typing span:nth-child(2) { animation-delay: 0.16s; }
+    .ai-typing span:nth-child(3) { animation-delay: 0.32s; }
+    @keyframes typingBounce {
+      0%, 80%, 100% { transform: scale(0.6); opacity: 0.45; }
+      40% { transform: scale(1.1); opacity: 1; }
+    }
+
+    .ai-input-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 9px;
+      border-top: 1px solid var(--border);
+    }
+
+    .ai-input-row input {
+      flex: 1;
+      padding: 9px 11px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: rgba(4, 14, 22, 0.42);
+      color: var(--text-main);
+      font-size: 12.5px;
+      outline: none;
+    }
+
+    /* TOAST */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 76px;
+      transform: translateX(-50%);
+      z-index: 260;
+      padding: 9px 16px;
+      border-radius: 99px;
+      background: rgba(6, 24, 34, 0.95);
+      border: 1px solid var(--border-strong);
+      color: #fff;
+      font-size: 12.5px;
+      font-weight: 700;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
+      animation: toastPop 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- ANIMATED AURORA + MESH AMBIENT BACKGROUND -->
+  <div class="bg-ambient" aria-hidden="true">
+    <div class="bg-orb bg-orb-1"></div>
+    <div class="bg-orb bg-orb-2"></div>
+    <div class="bg-orb bg-orb-3"></div>
+  </div>
+
+  <div class="app-shell">
+    <!-- TOP BAR -->
+    <header class="topbar">
+      <div class="topbar-row">
+        <div id="brandHomeBtn" class="brand" role="button" tabindex="0" title="Bosh sahifaga o‘tish" onclick="goHomeFromLogo()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();goHomeFromLogo();}">
+          <div class="brand-logo" aria-label="zEfir TV">
+            <svg viewBox="0 0 80 80" width="44" height="44" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="ze5frame" x1="10" y1="22" x2="70" y2="68" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#F8FAFC"/>
+                  <stop offset="100%" stop-color="#94A3B8"/>
+                </linearGradient>
+                <linearGradient id="ze5cream" x1="25" y1="30" x2="55" y2="62" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#FFFFFF"/>
+                  <stop offset="65%" stop-color="#E2E8F0"/>
+                  <stop offset="100%" stop-color="#CBD5E1"/>
+                </linearGradient>
+              </defs>
+              <!-- Sleek monochrome TV Antenna above screen -->
+              <path d="M35.5 23.5 L25.5 10.5" stroke="#CBD5E1" stroke-width="2.5" stroke-linecap="round"/>
+              <path d="M44.5 23.5 L54.5 10.5" stroke="#CBD5E1" stroke-width="2.5" stroke-linecap="round"/>
+              <circle cx="25.5" cy="10.5" r="2.3" fill="#F8FAFC"/>
+              <circle cx="54.5" cy="10.5" r="2.3" fill="#F8FAFC"/>
+              <!-- Sleek standless monochrome TV Frame -->
+              <rect x="10" y="23.5" width="60" height="44.5" rx="12.5" fill="#0B1316" stroke="url(#ze5frame)" stroke-width="2.9"/>
+              <!-- Authentic fluted zefir inside TV screen -->
+              <path d="M40 30.5 C42.5 35, 51.5 38.5, 55 47 C57.2 52.8, 56 58.2, 52.5 60.5 C49 62, 44.5 61.2, 40 61.8 C35.5 61.2, 31 62, 27.5 60.5 C24 58.2, 22.8 52.8, 25 47 C28.5 38.5, 37.5 35, 40 30.5 Z" fill="url(#ze5cream)"/>
+              <path d="M40 32.5 C34.5 40, 31 48.5, 31.5 60.5 M40 32.5 C37.8 40.5, 37.2 49.5, 37.8 61 M40 32.5 C42.2 40.5, 42.8 49.5, 42.2 61 M40 32.5 C45.5 40, 49 48.5, 48.5 60.5" stroke="#1E293B" stroke-opacity="0.34" stroke-width="1.9" stroke-linecap="round"/>
+              <!-- Subtle monochrome indicator dot -->
+              <circle cx="61.5" cy="31.5" r="2.8" fill="#E2E8F0" fill-opacity="0.75"/>
+            </svg>
+          </div>
+          <div>
+            <div class="brand-title-row">
+              <span class="brand-name">z<span class="brand-e">E</span>fir</span>
+              <span class="live-pill"><span class="live-dot"></span><span id="liveBadgeTxt">JONLI</span></span>
+            </div>
+            <div id="channelCountTxt" class="brand-sub">0 ta ochiq kanal</div>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:6px;">
+          <button type="button" id="layoutBtn" class="icon-btn" onclick="cycleLayout()" title="Ko'rinish">❖</button>
+        </div>
+      </div>
+      <div class="topbar-controls">
+        <div class="search-box">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:var(--turquoise-glow);flex-shrink:0;"><polygon points="11 2 13.5 7.5 19 10 13.5 12.5 11 18 8.5 12.5 3 10 8.5 7.5"/><line x1="16.5" y1="16.5" x2="21.5" y2="21.5"/></svg>
+          <input id="searchInput" type="search" placeholder="Kanal qidirish..." oninput="onSearchInput(this.value)" />
+        </div>
+        <div id="liveClock" class="clock-pill">00:00:00</div>
+      </div>
+    </header>
+
+    <!-- HOME VIEW (CLEAN GRID ONLY) -->
+    <section id="view-home">
+      <div id="categoryChips" class="chips-row"></div>
+      <div id="channelsGrid" class="channels-grid"></div>
+    </section>
+
+    <!-- CATEGORIES VIEW -->
+    <section id="view-cats" class="hidden">
+      <div id="catsGrid" class="cats-grid"></div>
+    </section>
+
+    <!-- FAVORITES VIEW -->
+    <section id="view-favs" class="hidden">
+      <div id="favsGrid" class="channels-grid"></div>
+    </section>
+
+    <!-- SETTINGS / EPG / CALENDAR VIEW -->
+    <section id="view-settings" class="hidden">
+      <div class="subtabs">
+        <button type="button" id="subtab-general" class="subtab-btn active" onclick="setSettingsSubTab('general')">Sozlamalar</button>
+        <button type="button" id="subtab-epg" class="subtab-btn" onclick="setSettingsSubTab('epg')">Dastur</button>
+        <button type="button" id="subtab-cal" class="subtab-btn" onclick="setSettingsSubTab('cal')">Kalendar</button>
+      </div>
+
+      <!-- GENERAL SETTINGS -->
+      <div id="settings-general">
+        <div class="settings-card">
+          <div id="themeTitleTxt" class="settings-title">Mavzu (Tungi / Kunduzgi)</div>
+          <div class="pill-group" style="margin-top:8px;">
+            <button type="button" id="themeDarkBtn" class="pill-btn" onclick="setTheme('dark')">🌙 Tungi</button>
+            <button type="button" id="themeLightBtn" class="pill-btn" onclick="setTheme('light')">☀ Kunduzgi</button>
+          </div>
+          <div id="lightPaletteWrap" class="hidden" style="margin-top:12px;padding-top:10px;border-top:1px solid var(--border);">
+            <div id="lightPalSubTxt" class="settings-sub" style="margin-bottom:7px;">☀ Kunduzgi fon tusini tanlang:</div>
+            <div class="pill-group">
+              <button type="button" id="lp-pearl" class="pill-btn" onclick="setLightPalette('pearl')">🥛 Sut rang</button>
+              <button type="button" id="lp-warm" class="pill-btn" onclick="setLightPalette('warm')">🌅 Qum-tosh</button>
+              <button type="button" id="lp-sky" class="pill-btn" onclick="setLightPalette('sky')">☁ Bulut</button>
+              <button type="button" id="lp-mint" class="pill-btn" onclick="setLightPalette('mint')">🌿 Mayin yashil</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="settings-card">
+          <div id="langTitleTxt" class="settings-title">Interfeys tili</div>
+          <div class="pill-group" style="margin-top:8px;">
+            <button type="button" id="lang-uz" class="pill-btn" onclick="setLang('uz')">O‘zbekcha</button>
+            <button type="button" id="lang-uzc" class="pill-btn" onclick="setLang('uzc')">Ўзбекча</button>
+            <button type="button" id="lang-ru" class="pill-btn" onclick="setLang('ru')">Русский</button>
+            <button type="button" id="lang-en" class="pill-btn" onclick="setLang('en')">English</button>
+          </div>
+        </div>
+
+        <div class="settings-card">
+          <div id="streamCtrlTitleTxt" class="settings-title">📡 Oqimlarni boshqarish va bepul M3U</div>
+          <div id="streamCtrlSubTxt" class="settings-sub">Kanallar signalini tekshiring, bepul ochiq M3U bazalarini yuklang yoki yashirilgan kanallarni qaytaring.</div>
+          <div class="pill-group">
+            <button type="button" id="scanStreamsBtn" class="signal-btn" onclick="scanAllStreams()">📡 Signalni tekshirish</button>
+            <button type="button" id="workingOnlyBtn" class="signal-btn" onclick="toggleWorkingOnly()">✓ Faqat ishlayotganlar</button>
+            <button type="button" id="autoM3uBtn" class="signal-btn gold" onclick="openAutoM3uModal()">🔄 Bepul M3U</button>
+            <button type="button" id="hiddenRestoreBtn" class="signal-btn hidden" onclick="restoreAllHiddenChannels()">👁 Yashirilganlar (0)</button>
+          </div>
+          <div id="signalSummaryTxt" class="signal-summary" style="margin-top:8px;"></div>
+        </div>
+
+        <div class="settings-card">
+          <div id="customAddTitleTxt" class="settings-title">➕ Shaxsiy kanal yoki .m3u pleylist qo‘shish</div>
+          <div id="customAddSubTxt" class="settings-sub">Jonli .m3u8 oqim yoki tayyor .m3u pleylist havolasini kiriting.</div>
+          <input id="customNameInput" class="note-input" type="text" placeholder="Kanal nomi (masalan: Mening TV)" />
+          <input id="customUrlInput" class="note-input" type="url" placeholder="https://.../stream.m3u8 yoki .m3u" />
+          <button type="button" id="customAddBtnTxt" class="btn-primary" onclick="addCustomChannelOrPlaylist()">Qo‘shish</button>
+          <div id="customChList" style="margin-top:10px;"></div>
+        </div>
+
+        <div class="settings-card">
+          <div id="syncTitleTxt" class="settings-title">📲 Gadjetlararo ko‘chirish va zaxira</div>
+          <div id="syncSubTxt" class="settings-sub">Barcha sevimli, qadalgan va shaxsiy kanallaringizni boshqa telefon yoki Smart TV ga ko‘chiring.</div>
+          <div class="pill-group">
+            <button type="button" id="syncCodeBtnTxt" class="btn-primary" onclick="openSyncModal()">🔗 Ko‘chirish kodi / Havola</button>
+            <button type="button" id="jsonExpBtnTxt" class="pill-btn" onclick="exportAppData()">⬇ JSON Eksport</button>
+            <label class="pill-btn" style="cursor:pointer;">
+              <span id="jsonImpBtnTxt">⬆ JSON Import</span>
+              <input type="file" accept=".json,application/json" class="hidden" onchange="importAppData(event)" />
+            </label>
+          </div>
+        </div>
+
+        <div class="ceo-card">
+          <div class="ceo-left">
+            <span class="ceo-pill">CEO</span>
+            <span class="ceo-name">Izzatbek Zarifov Öktambekoviç (I.Z.Ö)</span>
+          </div>
+          <div class="ceo-badge">zE</div>
+        </div>
+      </div>
+
+      <!-- EPG SCHEDULE -->
+      <div id="settings-epg" class="hidden">
+        <div class="settings-card">
+          <div id="epgTitleTxt" class="settings-title">📺 Bugungi teleko‘rsatuvlar dasturi</div>
+          <div id="epgList"></div>
+        </div>
+      </div>
+
+      <!-- CALENDAR & REMINDERS -->
+      <div id="settings-cal" class="hidden">
+        <div class="settings-card">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+            <button type="button" class="icon-btn" style="width:34px;height:34px;" onclick="shiftCalMonth(-1)">◀</button>
+            <div id="calMonthLabel" class="settings-title" style="margin:0;">Kalendar</div>
+            <button type="button" class="icon-btn" style="width:34px;height:34px;" onclick="shiftCalMonth(1)">▶</button>
+          </div>
+          <div id="calGrid" class="cal-grid"></div>
+          <div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--border);">
+            <div id="calSelectedLabel" class="settings-sub" style="margin-bottom:6px;">Tanlangan sana:</div>
+            <input id="calNoteInput" class="note-input" type="text" placeholder="Shu kun uchun eslatma yozing..." />
+            <button type="button" id="calSaveBtnTxt" class="btn-primary" onclick="saveCalNote()">Saqlash</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- BOTTOM NAVIGATION (NATIONAL ARCHITECTURAL & GIRIH ICONS) -->
+  <nav class="bottom-nav" aria-label="Asosiy menyu">
+    <button type="button" id="nav-home" class="nav-btn active" onclick="setTab('home')" title="Bosh sahifa">
+      <!-- Samarkand Registan / Uzbek Arch Portal Icon -->
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 20h18"/>
+        <path d="M5 20V7l7-4 7 4v13"/>
+        <path d="M9 20v-6.5a3 3 0 0 1 6 0V20"/>
+        <path d="M12 3v3"/>
+      </svg>
+    </button>
+    <button type="button" id="nav-cats" class="nav-btn" onclick="setTab('cats')" title="Kategoriyalar">
+      <!-- Uzbek Girih Diamond Mosaic Grid Icon -->
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <polygon points="7 3 11 7 7 11 3 7"/>
+        <polygon points="17 3 21 7 17 11 13 7"/>
+        <polygon points="7 13 11 17 7 21 3 17"/>
+        <polygon points="17 13 21 17 17 21 13 17"/>
+      </svg>
+    </button>
+    <button type="button" id="nav-favs" class="nav-btn" onclick="setTab('favs')" title="Sevimlilar">
+      <!-- 5-Pointed Star Icon for Favorites -->
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+      </svg>
+    </button>
+    <button type="button" id="nav-settings" class="nav-btn" onclick="setTab('settings')" title="Sozlamalar">
+      <!-- 8-Petal Uzbek Suzani Rosette Gear Icon -->
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="3.2"/>
+        <path d="M12 2.5l1.6 2.8 3.2-.4.4 3.2 2.8 1.6-1.6 2.8 1.6 2.8-2.8 1.6-.4 3.2-3.2-.4L12 21.5l-1.6-2.8-3.2.4-.4-3.2-2.8-1.6 1.6-2.8-1.6-2.8 2.8-1.6.4-3.2 3.2.4z"/>
+      </svg>
+    </button>
+  </nav>
+
+  <!-- YOUTUBE-STYLE PLAYER MODAL -->
+  <div id="playerModal" class="player-modal hidden">
+    <div class="yt-layout">
+      <div class="yt-main-col">
+        <div id="videoStage" class="yt-video-stage" onclick="onStageTap()">
+          <video id="hlsVideo" playsinline autoplay></video>
+          <div id="playerSpinner" class="yt-spinner hidden"></div>
+          <div id="playerErrorBox" class="yt-error-box hidden" onclick="event.stopPropagation()">
+            <div id="playerErrorText" style="font-size:13.5px;font-weight:800;">Oqim ulanmadi</div>
+            <div style="display:flex;gap:8px;">
+              <button type="button" class="btn-primary" onclick="retryCurrentChannel()">↻ Qayta urinish</button>
+              <button type="button" class="pill-btn" onclick="stepChannel(1)">Keyingi kanal ⏭</button>
+            </div>
+          </div>
+          <div id="unlockBar" class="yt-unlock-bar hidden" onclick="event.stopPropagation()">
+            <button type="button" class="yt-circle-btn" onclick="toggleScreenLock()" title="Qulfni ochish">🔓</button>
+          </div>
+          <div id="ytOverlay" class="yt-overlay" onclick="event.stopPropagation()">
+            <div class="yt-top-bar">
+              <div class="yt-top-left">
+                <button type="button" class="yt-circle-btn" onclick="toggleMiniPlayer()" title="Mini-pleyer">⌄</button>
+                <button type="button" class="yt-circle-btn" onclick="closePlayer()" title="Yopish">✕</button>
+              </div>
+              <div class="yt-top-right">
+                <button type="button" class="yt-circle-btn" onclick="toggleScreenLock()" title="Ekranni qulflash">🔒</button>
+                <button type="button" class="yt-circle-btn" onclick="toggleFitMode()" title="Fit / Fill">↔</button>
+              </div>
+            </div>
+            <div class="yt-center-controls">
+              <button type="button" class="yt-circle-btn" style="width:44px;height:44px;" onclick="stepChannel(-1)" title="Oldingi kanal">⏮</button>
+              <button type="button" id="playPauseBtn" class="yt-play-btn" onclick="togglePlayPause()">⏸</button>
+              <button type="button" class="yt-circle-btn" style="width:44px;height:44px;" onclick="stepChannel(1)" title="Keyingi kanal">⏭</button>
+            </div>
+            <div class="yt-bottom-bar">
+              <div style="display:flex;align-items:center;gap:6px;">
+                <span class="yt-live-badge">● JONLI</span>
+                <span id="streamQualBadge" style="font-size:11px;font-weight:800;color:#e2e8f0;"></span>
+              </div>
+              <div class="yt-vol-wrap">
+                <button type="button" id="muteBtn" class="yt-circle-btn" style="width:32px;height:32px;" onclick="toggleMute()">🔊</button>
+                <input type="range" min="0" max="1" step="0.05" value="1" oninput="setVolume(this.value)" />
+                <button type="button" id="fsBtn" class="yt-circle-btn" style="width:32px;height:32px;" onclick="toggleFullscreen()">⛶</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="yt-info-bar">
+          <div style="min-width:0;flex:1;">
+            <div id="playerChName" class="yt-ch-title">Kanal</div>
+            <div id="playerChMeta" class="yt-ch-meta">Jonli efir</div>
+          </div>
+          <div id="miniExpandBtns" class="hidden" style="display:flex;gap:6px;">
+            <button type="button" class="icon-btn" style="width:34px;height:34px;" onclick="toggleMiniPlayer()">⤢</button>
+            <button type="button" class="icon-btn" style="width:34px;height:34px;" onclick="closePlayer()">✕</button>
+          </div>
+        </div>
+
+        <div class="yt-actions-row">
+          <button type="button" id="playerFavBtn" class="yt-act-pill" onclick="toggleCurrentFav()">☆ Sevimli</button>
+          <button type="button" id="playerPinBtn" class="yt-act-pill" onclick="toggleCurrentPin()">📌 Qadash</button>
+          <button type="button" id="playerFsPillBtn" class="yt-act-pill" onclick="toggleFullscreen()">⛶ Kattalashtirish</button>
+          <button type="button" id="playerQualBtn" class="yt-act-pill" onclick="cycleQuality()">HD Sifat</button>
+          <button type="button" id="brightnessBtn" class="yt-act-pill" onclick="cycleBrightness()">☀ 100%</button>
+          <button type="button" id="sleepBtn" class="yt-act-pill" onclick="cycleSleepTimer()">⏱ Taymer</button>
+          <button type="button" class="yt-act-pill" onclick="togglePiP()">⧉ PiP</button>
+          <button type="button" id="playerShareBtn" class="yt-act-pill" onclick="shareCurrentChannel()">↗ Ulashish</button>
+        </div>
+      </div>
+
+      <aside class="yt-side-col">
+        <div class="yt-list-head">
+          <span id="playerAllChTxt">Barcha kanallar</span>
+          <input id="playerListSearch" class="yt-list-search" type="search" placeholder="Kanal izlash..." oninput="renderPlayerDrawer(this.value)" />
+        </div>
+        <div id="playerDrawerList" class="player-drawer-list"></div>
+      </aside>
+    </div>
+  </div>
+
+  <!-- MODAL: EDIT CHANNEL URL -->
+  <div id="editUrlModal" class="modal-backdrop hidden" onclick="closeUrlEditor()">
+    <div class="modal-card" onclick="event.stopPropagation()">
+      <div class="modal-head">
+        <div id="editUrlTitle" class="modal-title">Havolani tahrirlash</div>
+        <button type="button" class="recent-clear-btn" onclick="closeUrlEditor()">✕</button>
+      </div>
+      <div id="editUrlSubTxt" class="settings-sub">Yangi .m3u8 jonli efir manzilini kiriting yoki sinab ko‘ring.</div>
+      <input id="editUrlInput" class="note-input" type="url" placeholder="https://.../playlist.m3u8" />
+      <div id="editUrlStatus" style="font-size:12px;font-weight:700;min-height:18px;margin-bottom:10px;"></div>
+      <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+        <div style="display:flex;gap:6px;">
+          <button type="button" id="editUrlTestBtn" class="pill-btn" onclick="testEditedUrl()">📡 Sinash</button>
+          <button type="button" id="editUrlResetBtn" class="pill-btn" onclick="resetUrlOverride()">↺ Asl holat</button>
+        </div>
+        <button type="button" id="editUrlSaveBtn" class="btn-primary" onclick="saveUrlOverride()">Saqlash</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: 1-CLICK FREE AUTO-M3U FETCH -->
+  <div id="autoM3uModal" class="modal-backdrop hidden" onclick="closeAutoM3uModal()">
+    <div class="modal-card" onclick="event.stopPropagation()">
+      <div class="modal-head">
+        <div id="autoM3uModalTitle" class="modal-title">🔄 Bepul ochiq M3U bazalarini yuklash</div>
+        <button type="button" class="recent-clear-btn" onclick="closeAutoM3uModal()">✕</button>
+      </div>
+      <div id="autoM3uModalSub" class="settings-sub">Quyidagi ochiq bepul manbalardan (iptv-org) jonli kanallarni 1 bosishda tortib oling. Takroriy kanallar avtomatik filtrlanadi.</div>
+      <div id="autoM3uPacksList"></div>
+      <div id="autoM3uStatus" style="font-size:12px;font-weight:700;color:var(--turquoise-glow);min-height:18px;margin-top:8px;"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: GADGET-TO-GADGET SYNC CODE / LINK -->
+  <div id="syncModal" class="modal-backdrop hidden" onclick="closeSyncModal()">
+    <div class="modal-card" onclick="event.stopPropagation()">
+      <div class="modal-head">
+        <div id="syncModalTitle" class="modal-title">📲 Gadjetlararo tezkor ko‘chirish</div>
+        <button type="button" class="recent-clear-btn" onclick="closeSyncModal()">✕</button>
+      </div>
+      <div id="syncStep1Txt" class="settings-sub"><b>1) Boshqa gadjetga uzatish:</b> Quyidagi kodni yoki tayyor havolani nusxalab, boshqa telefon/TV ga yuboring.</div>
+      <textarea id="syncExportBox" class="note-input" rows="3" readonly></textarea>
+      <div class="pill-group" style="margin-bottom:14px;">
+        <button type="button" id="syncCopyCodeBtn" class="btn-primary" onclick="copySyncCode()">📋 Kodni nusxalash</button>
+        <button type="button" id="syncCopyLinkBtn" class="pill-btn" onclick="copySyncLink()">🔗 Tayyor havolani nusxalash</button>
+      </div>
+      <div id="syncStep2Txt" class="settings-sub"><b>2) Boshqa gadjetdan qabul qilish:</b> Olingan kodni shu yerga qo‘ying va «Qabul qilish» ni bosing.</div>
+      <textarea id="syncImportBox" class="note-input" rows="3" placeholder="zEfir sync kodini shu yerga joylashtiring..."></textarea>
+      <button type="button" id="syncApplyBtn" class="btn-primary" onclick="applySyncCodeFromInput()">✓ Qabul qilish va yangilash</button>
+    </div>
+  </div>
+
+  <!-- TV REMOTE OSD -->
+  <div id="tvOsd" class="tv-osd hidden"></div>
+
+  <!-- FLOATING ZEFIR AI BUTTON & POPUP CHAT -->
+  <button type="button" id="aiFab" class="ai-fab" aria-label="Zefir AI" title="Zefir AI">
+    <svg viewBox="0 0 64 64" width="44" height="44" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="fabZefir" x1="16" y1="12" x2="48" y2="54" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#FFFFFF"/>
+          <stop offset="60%" stop-color="#E6F4F1"/>
+          <stop offset="100%" stop-color="#99F6E4"/>
+        </linearGradient>
+      </defs>
+      <!-- Tiny broadcast arcs on top of zefir -->
+      <path d="M23 11 C28 7, 36 7, 41 11" stroke="#2DD4BF" stroke-width="2" stroke-linecap="round"/>
+      <!-- Fluted zefir dome -->
+      <path d="M32 14 C35 19, 46 23, 50 34 C53 42, 51 50, 46 53 C42 55, 37 54, 32 55 C27 54, 22 55, 18 53 C13 50, 11 42, 14 34 C18 23, 29 19, 32 14 Z" fill="url(#fabZefir)"/>
+      <!-- Zefir ribs -->
+      <path d="M32 16 C25 25, 20 37, 21 53 M32 16 C29 26, 28 39, 29 54 M32 16 C35 26, 36 39, 35 54 M32 16 C39 25, 44 37, 43 53" stroke="#0F4C54" stroke-opacity="0.28" stroke-width="1.8" stroke-linecap="round"/>
+      <!-- Crisp AI badge pill inside zefir -->
+      <rect x="21" y="34" width="22" height="14" rx="7" fill="#06191E"/>
+      <text x="32" y="44" text-anchor="middle" fill="#2DD4BF" font-size="9.5" font-weight="900" font-family="Inter, sans-serif">AI</text>
+    </svg>
+  </button>
+
+  <div id="aiDrawer" class="ai-drawer hidden">
+    <div class="ai-head">
+      <span id="aiHeadTitle" style="display:inline-flex;align-items:center;gap:6px;">
+        <svg viewBox="0 0 32 32" width="20" height="20" fill="none"><path d="M16 4 C18 8, 25 11, 27 18 C29 23, 27 27, 24 28.5 C21.5 29.5, 18.5 29, 16 29.5 C13.5 29, 10.5 29.5, 8 28.5 C5 27, 3 23, 5 18 C7 11, 14 8, 16 4 Z" fill="#E2F4F2"/><path d="M16 5.5 C12 11, 9.5 19, 10 28.5 M16 5.5 C20 11, 22.5 19, 22 28.5" stroke="#0F4C54" stroke-opacity="0.35" stroke-width="1.4" stroke-linecap="round"/></svg>
+        <span id="aiTitleLabel">Zefir AI</span>
+      </span>
+      <div style="display:flex;gap:5px;align-items:center;">
+        <button type="button" id="aiNewChatBtn" class="recent-clear-btn" onclick="startNewAiChat()">+ Yangi</button>
+        <button type="button" id="aiHistToggleBtn" class="recent-clear-btn" onclick="toggleAiHistoryView()">🕘 Tarix (0/10)</button>
+        <button type="button" class="recent-clear-btn" onclick="toggleAiDrawer()">✕</button>
+      </div>
+    </div>
+    <div id="aiHistoryPanel" class="ai-history-panel hidden"></div>
+    <div id="aiMessages" class="ai-messages"></div>
+    <div id="aiSuggestionsBar" class="ai-suggestions-bar"></div>
+    <div id="aiInputBar" class="ai-input-row">
+      <button type="button" id="aiVoiceBtn" class="icon-btn" style="width:36px;height:36px;" onclick="toggleVoiceInput()" title="Ovozli so'rov">🎤</button>
+      <input id="aiInput" type="text" placeholder="Zefirdan kanal yoki efir so'rang..." onkeydown="if(event.key==='Enter')sendAiMessage()" />
+      <button type="button" class="btn-primary" style="padding:8px 12px;" onclick="sendAiMessage()">➤</button>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script>
+    // INLINE PWA MANIFEST WITH MONOCHROME VARIANT #1E zEfir LOGO
+    (function setupManifest() {
+      try {
+        const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80"><defs><linearGradient id="g" x1="10" y1="22" x2="70" y2="68" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#F8FAFC"/><stop offset="100%" stop-color="#94A3B8"/></linearGradient></defs><rect width="80" height="80" rx="20" fill="#0B1316"/><path d="M35.5 23.5 L25.5 10.5" fill="none" stroke="#CBD5E1" stroke-width="2.5" stroke-linecap="round"/><path d="M44.5 23.5 L54.5 10.5" fill="none" stroke="#CBD5E1" stroke-width="2.5" stroke-linecap="round"/><circle cx="25.5" cy="10.5" r="2.3" fill="#F8FAFC"/><circle cx="54.5" cy="10.5" r="2.3" fill="#F8FAFC"/><rect x="10" y="23.5" width="60" height="44.5" rx="12.5" fill="#0B1316" stroke="url(#g)" stroke-width="2.9"/><path d="M40 30.5 C42.5 35, 51.5 38.5, 55 47 C57.2 52.8, 56 58.2, 52.5 60.5 C49 62, 44.5 61.2, 40 61.8 C35.5 61.2, 31 62, 27.5 60.5 C24 58.2, 22.8 52.8, 25 47 C28.5 38.5, 37.5 35, 40 30.5 Z" fill="#F1F5F9"/><path d="M40 32.5 C34.5 40, 31 48.5, 31.5 60.5 M40 32.5 C37.8 40.5, 37.2 49.5, 37.8 61 M40 32.5 C42.2 40.5, 42.8 49.5, 42.2 61 M40 32.5 C45.5 40, 49 48.5, 48.5 60.5" fill="none" stroke="#1E293B" stroke-opacity="0.34" stroke-width="1.9" stroke-linecap="round"/><circle cx="61.5" cy="31.5" r="2.8" fill="#E2E8F0" fill-opacity="0.75"/></svg>`;
+        const iconUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(iconSvg);
+        const manifest = {
+          name: 'zEfir — Jonli Telekanallar',
+          short_name: 'zEfir',
+          start_url: '.',
+          display: 'standalone',
+          background_color: '#051316',
+          theme_color: '#061619',
+          icons: [{ src: iconUrl, sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' }]
+        };
+        const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+        const link = document.createElement('link');
+        link.rel = 'manifest';
+        link.href = URL.createObjectURL(blob);
+        document.head.appendChild(link);
+        const fav = document.createElement('link');
+        fav.rel = 'icon';
+        fav.href = iconUrl;
+        document.head.appendChild(fav);
+      } catch (e) {}
+    })();
+
+    // =========================================================================
+    // DEFAULT CHANNELS (WITH OFFICIAL & BRAND LOGOS) & FREE M3U PACKS
+    // =========================================================================
+    const VERIFIED_FALLBACK_STREAMS = {
+      news: [
+        'https://live-hls-web-aje.getaj.net/AJE/index.m3u8',
+        'https://dwamdstream102.akamaized.net/hls/live/2015525/dwstream102/index.m3u8',
+        'https://tv-trtworld.medya.trt.com.tr/master.m3u8'
+      ],
+      sport: [
+        'https://rbmn-live.akamaized.net/hls/live/590964/BoRB-AT/master.m3u8',
+        'https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8'
+      ],
+      movies: [
+        'https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8',
+        'https://devstreaming-cdn.apple.com/videos/streaming/examples/img_bipbop_adv_example_fmp4/master.m3u8'
+      ],
+      music: [
+        'https://lightning-traceurban-samsungau.amagi.tv/playlist.m3u8',
+        'https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8'
+      ],
+      kids: [
+        'https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8',
+        'https://devstreaming-cdn.apple.com/videos/streaming/examples/img_bipbop_adv_example_fmp4/master.m3u8'
+      ],
+      science: [
+        'https://ntv1.akamaized.net/hls/live/2014075/NASA-NTV1-HLS/master.m3u8',
+        'https://dwamdstream102.akamaized.net/hls/live/2015525/dwstream102/index.m3u8'
+      ],
+      general: [
+        'https://dwamdstream102.akamaized.net/hls/live/2015525/dwstream102/index.m3u8',
+        'https://live-hls-web-aje.getaj.net/AJE/index.m3u8',
+        'https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8'
+      ]
+    };
+
+    const BASE_CHANNELS = [
+      { id: 'uz1', num: 1, name: "O'zbekiston 24", cat: 'news', country: 'UZ', desc: "24/7 tezkor yangiliklar va tahlil", badge: 'UZ24', color: 'linear-gradient(135deg,#0c2d48,#0284c7)', logoSvg: '<svg viewBox="0 0 96 54" fill="none"><text x="48" y="24" text-anchor="middle" fill="#fff" font-size="11" font-weight="900" font-family="Inter,sans-serif">O‘ZBEKISTON</text><rect x="24" y="29" width="48" height="18" rx="5" fill="#ef4444"/><text x="48" y="42" text-anchor="middle" fill="#fff" font-size="13" font-weight="900" font-family="Inter,sans-serif">24</text></svg>', url: 'https://stream8.cinerama.uz/1001/tracks-v1a1/mono.m3u8', fallbacks: ['https://stream8.cinerama.uz/1001/index.m3u8', 'https://tv-trtworld.medya.trt.com.tr/master.m3u8'] },
+      { id: 'uz2', num: 2, name: "O'zbekiston", cat: 'general', country: 'UZ', desc: "Milliy teleradiokompaniya asosiy kanali", badge: 'UZ', color: 'linear-gradient(135deg,#064e3b,#0d9488)', logoSvg: '<svg viewBox="0 0 96 54" fill="none"><polygon points="48,6 53,16 64,21 53,26 48,36 43,26 32,21 43,16" fill="#fbbf24" opacity="0.9"/><text x="48" y="47" text-anchor="middle" fill="#fff" font-size="10.5" font-weight="900" font-family="Inter,sans-serif">O‘ZBEKISTON</text></svg>', url: 'https://stream8.cinerama.uz/1002/tracks-v1a1/mono.m3u8', fallbacks: ['https://stream8.cinerama.uz/1002/index.m3u8', 'https://dwamdstream102.akamaized.net/hls/live/2015525/dwstream102/index.m3u8'] },
+      { id: 'uz3', num: 3, name: 'Sport UZ', cat: 'sport', country: 'UZ', desc: "Futbol, boks va jonli sport efirlari", badge: 'SPT', color: 'linear-gradient(135deg,#065f46,#10b981)', logoSvg: '<svg viewBox="0 0 96 54" fill="none"><circle cx="24" cy="27" r="11" stroke="#fff" stroke-width="2.5"/><path d="M18 22l12 10M30 22L18 32" stroke="#fbbf24" stroke-width="2"/><text x="62" y="31" text-anchor="middle" fill="#fff" font-size="14" font-weight="900" font-style="italic" font-family="Inter,sans-serif">SPORT</text></svg>', url: 'https://stream8.cinerama.uz/1005/tracks-v1a1/mono.m3u8', fallbacks: ['https://stream8.cinerama.uz/1005/index.m3u8', 'https://rbmn-live.akamaized.net/hls/live/590964/BoRB-AT/master.m3u8'] },
+      { id: 'uz4', num: 4, name: 'Yoshlar', cat: 'general', country: 'UZ', desc: "Yoshlar uchun shou, kino va dasturlar", badge: 'YSH', color: 'linear-gradient(135deg,#b45309,#f59e0b)', logoSvg: '<svg viewBox="0 0 96 54" fill="none"><path d="M36 12L48 27L60 12" stroke="#fff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M48 27V39" stroke="#fff" stroke-width="4.5" stroke-linecap="round"/><text x="48" y="50" text-anchor="middle" fill="#fff" font-size="10" font-weight="900" font-family="Inter,sans-serif">YOSHLAR</text></svg>', url: 'https://stream8.cinerama.uz/1003/tracks-v1a1/mono.m3u8', fallbacks: ['https://stream8.cinerama.uz/1003/index.m3u8', 'https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8'] },
+      { id: 'uz5', num: 5, name: 'Toshkent', cat: 'general', country: 'UZ', desc: "Poytaxt hayoti va madaniy dasturlar", badge: 'TSH', color: 'linear-gradient(135deg,#312e81,#4f46e5)', logoSvg: '<svg viewBox="0 0 96 54" fill="none"><path d="M48 7v12M43 19h10l-2 15h-6z" stroke="#fbbf24" stroke-width="2.2" stroke-linejoin="round"/><text x="48" y="47" text-anchor="middle" fill="#fff" font-size="11.5" font-weight="900" font-family="Inter,sans-serif">TOSHKENT</text></svg>', url: 'https://stream8.cinerama.uz/1004/tracks-v1a1/mono.m3u8', fallbacks: ['https://stream8.cinerama.uz/1004/index.m3u8', 'https://live-hls-web-aje.getaj.net/AJE/index.m3u8'] },
+      { id: 'uz6', num: 6, name: 'Bolajon', cat: 'kids', country: 'UZ', desc: "Multfilmlar va bolalar dasturlari", badge: 'BLJ', color: 'linear-gradient(135deg,#be185d,#f43f5e)', logoSvg: '<svg viewBox="0 0 96 54" fill="none"><circle cx="30" cy="21" r="8" fill="#fbbf24"/><circle cx="66" cy="21" r="8" fill="#38bdf8"/><rect x="18" y="23" width="60" height="22" rx="11" fill="#fff"/><text x="48" y="38" text-anchor="middle" fill="#be185d" font-size="12" font-weight="900" font-family="Inter,sans-serif">BOLAJON</text></svg>', url: 'https://stream8.cinerama.uz/1008/tracks-v1a1/mono.m3u8', fallbacks: ['https://stream8.cinerama.uz/1008/index.m3u8', 'https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8'] },
+      { id: 'uz7', num: 7, name: 'Navo', cat: 'music', country: 'UZ', desc: "Milliy va zamonaviy musiqiy kliplar", badge: 'NVO', color: 'linear-gradient(135deg,#581c87,#9333ea)', logoSvg: '<svg viewBox="0 0 96 54" fill="none"><path d="M32 34V14l16-4v20" stroke="#fbbf24" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="28" cy="34" r="4" fill="#fff"/><circle cx="44" cy="30" r="4" fill="#fff"/><text x="68" y="32" text-anchor="middle" fill="#fff" font-size="14" font-weight="900" font-family="Inter,sans-serif">NAVO</text></svg>', url: 'https://stream8.cinerama.uz/1009/tracks-v1a1/mono.m3u8', fallbacks: ['https://stream8.cinerama.uz/1009/index.m3u8', 'https://lightning-traceurban-samsungau.amagi.tv/playlist.m3u8'] },
+      { id: 'uz8', num: 8, name: 'Kinoteatr', cat: 'movies', country: 'UZ', desc: "Badiiy filmlar va seriallar", badge: 'KNO', color: 'linear-gradient(135deg,#7f1d1d,#dc2626)', logoSvg: '<svg viewBox="0 0 96 54" fill="none"><rect x="14" y="11" width="68" height="32" rx="7" stroke="#fbbf24" stroke-width="2.2"/><text x="48" y="31" text-anchor="middle" fill="#fff" font-size="11.5" font-weight="900" font-family="Inter,sans-serif">KINOTEATR</text></svg>', url: 'https://stream8.cinerama.uz/1010/tracks-v1a1/mono.m3u8', fallbacks: ['https://stream8.cinerama.uz/1010/index.m3u8', 'https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8'] },
+      { id: 'uz9', num: 9, name: 'Dunyo Bo‘ylab', cat: 'science', country: 'UZ', desc: "Sayohat, tabiat va hujjatli filmlar", badge: 'DNY', color: 'linear-gradient(135deg,#0e7490,#06b6d4)', logoSvg: '<svg viewBox="0 0 96 54" fill="none"><circle cx="48" cy="21" r="12" stroke="#fff" stroke-width="2"/><ellipse cx="48" cy="21" rx="5.5" ry="12" stroke="#fbbf24" stroke-width="1.6"/><line x1="36" y1="21" x2="60" y2="21" stroke="#fff" stroke-width="1.6"/><text x="48" y="46" text-anchor="middle" fill="#fff" font-size="9.5" font-weight="900" font-family="Inter,sans-serif">DUNYO BO‘YLAB</text></svg>', url: 'https://stream8.cinerama.uz/1006/tracks-v1a1/mono.m3u8', fallbacks: ['https://stream8.cinerama.uz/1006/index.m3u8', 'https://ntv1.akamaized.net/hls/live/2014075/NASA-NTV1-HLS/master.m3u8'] },
+      { id: 'uz10', num: 10, name: 'Madaniyat va Ma’rifat', cat: 'science', country: 'UZ', desc: "Ilm-fan, tarix va madaniyat", badge: 'MDN', color: 'linear-gradient(135deg,#78350f,#d97706)', logoSvg: '<svg viewBox="0 0 96 54" fill="none"><path d="M26 28c8-3 16-2 22 3 6-5 14-6 22-3v-14c-8-3-16-2-22 3-6-5-14-6-22-3z" stroke="#fbbf24" stroke-width="2.2" fill="none"/><text x="48" y="45" text-anchor="middle" fill="#fff" font-size="10" font-weight="900" font-family="Inter,sans-serif">MADANIYAT</text></svg>', url: 'https://stream8.cinerama.uz/1007/tracks-v1a1/mono.m3u8', fallbacks: ['https://stream8.cinerama.uz/1007/index.m3u8', 'https://ntv1.akamaized.net/hls/live/2014075/NASA-NTV1-HLS/master.m3u8'] },
+      { id: 'int1', num: 11, name: 'Al Jazeera English', cat: 'news', country: 'QA', desc: "Jahon yangiliklari jonli efirda", badge: 'AJE', color: 'linear-gradient(135deg,#1e293b,#78350f)', logoUrl: 'https://upload.wikimedia.org/wikipedia/en/thumb/f/f2/Aljazeera_eng.svg/320px-Aljazeera_eng.svg.png', url: 'https://live-hls-web-aje.getaj.net/AJE/index.m3u8', fallbacks: ['https://dwamdstream102.akamaized.net/hls/live/2015525/dwstream102/index.m3u8'] },
+      { id: 'int2', num: 12, name: 'DW News', cat: 'news', country: 'DE', desc: "Deutsche Welle xalqaro yangiliklar", badge: 'DW', color: 'linear-gradient(135deg,#0f172a,#0284c7)', logoUrl: 'https://upload.wikimedia.org/wikipedia/commons/thumb/7/75/Deutsche_Welle_symbol_2012.svg/320px-Deutsche_Welle_symbol_2012.svg.png', url: 'https://dwamdstream102.akamaized.net/hls/live/2015525/dwstream102/index.m3u8', fallbacks: ['https://live-hls-web-aje.getaj.net/AJE/index.m3u8'] },
+      { id: 'int3', num: 13, name: 'France 24 English', cat: 'news', country: 'FR', desc: "Yevropa va jahon xabarlari", badge: 'F24', color: 'linear-gradient(135deg,#1e3a8a,#2563eb)', logoUrl: 'https://upload.wikimedia.org/wikipedia/en/thumb/6/65/FRANCE_24_logo.svg/320px-FRANCE_24_logo.svg.png', url: 'https://live.france24.com/hls/live/2037218-b/F24_EN_HI_HLS/master_5000.m3u8', fallbacks: ['https://dwamdstream102.akamaized.net/hls/live/2015525/dwstream102/index.m3u8'] },
+      { id: 'int4', num: 14, name: 'Red Bull TV', cat: 'sport', country: 'US', desc: "Ekstremal sport va jonli musobaqalar", badge: 'RB', color: 'linear-gradient(135deg,#0f172a,#991b1b)', logoUrl: 'https://upload.wikimedia.org/wikipedia/commons/thumb/3/3e/Red_Bull_TV_logo.svg/320px-Red_Bull_TV_logo.svg.png', url: 'https://rbmn-live.akamaized.net/hls/live/590964/BoRB-AT/master.m3u8', fallbacks: ['https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8'] },
+      { id: 'int5', num: 15, name: 'NASA TV', cat: 'science', country: 'US', desc: "Koinot, XKS jonli efiri va ilm-fan", badge: 'NASA', color: 'linear-gradient(135deg,#090d16,#1d4ed8)', logoUrl: 'https://upload.wikimedia.org/wikipedia/commons/thumb/e/e5/NASA_logo.svg/320px-NASA_logo.svg.png', url: 'https://ntv1.akamaized.net/hls/live/2014075/NASA-NTV1-HLS/master.m3u8', fallbacks: ['https://dwamdstream102.akamaized.net/hls/live/2015525/dwstream102/index.m3u8'] },
+      { id: 'int6', num: 16, name: 'TRT World', cat: 'news', country: 'TR', desc: "Turkiya va jahon yangiliklari", badge: 'TRT', color: 'linear-gradient(135deg,#083344,#0891b2)', logoUrl: 'https://upload.wikimedia.org/wikipedia/commons/thumb/c/c8/TRT_World_logo.svg/320px-TRT_World_logo.svg.png', url: 'https://tv-trtworld.medya.trt.com.tr/master.m3u8', fallbacks: ['https://live-hls-web-aje.getaj.net/AJE/index.m3u8'] },
+      { id: 'int7', num: 17, name: 'Trace Urban', cat: 'music', country: 'FR', desc: "Xalqaro xitlar va musiqiy efir", badge: 'TRC', color: 'linear-gradient(135deg,#2e1065,#7e22ce)', logoUrl: 'https://upload.wikimedia.org/wikipedia/commons/thumb/8/87/Trace_Urban_logo.svg/320px-Trace_Urban_logo.svg.png', url: 'https://lightning-traceurban-samsungau.amagi.tv/playlist.m3u8', fallbacks: ['https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8'] },
+      { id: 'int8', num: 18, name: 'Cartoon Classics', cat: 'kids', country: 'US', desc: "Ochiq oilaviy va bolalar oqimi", badge: 'KID', color: 'linear-gradient(135deg,#9a3412,#f97316)', logoSvg: '<svg viewBox="0 0 96 54" fill="none"><polygon points="48,7 53,19 66,20 56,28 59,41 48,34 37,41 40,28 30,20 43,19" fill="#fbbf24"/><text x="48" y="49" text-anchor="middle" fill="#fff" font-size="10" font-weight="900" font-family="Inter,sans-serif">CARTOONS</text></svg>', url: 'https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8', fallbacks: ['https://devstreaming-cdn.apple.com/videos/streaming/examples/img_bipbop_adv_example_fmp4/master.m3u8'] }
+    ];
+
+    const AUTO_M3U_PACKS = [
+      { id: 'world_all', name: '🌍 BUTUN DUNYO (Barcha tekin kanallar)', desc: 'iptv-org/index.m3u — 10,000+ ochiq jahon telekanallari', url: 'https://iptv-org.github.io/iptv/index.m3u', cat: 'general', limit: 2500 },
+      { id: 'uz', name: "🇺🇿 O'zbekiston kanallari", desc: 'iptv-org/uz.m3u — ochiq milliy oqimlar', url: 'https://iptv-org.github.io/iptv/countries/uz.m3u', cat: 'general', limit: 150 },
+      { id: 'sports', name: '⚽ Bepul Sport kanallari', desc: 'iptv-org/sports.m3u — jahon jonli sport', url: 'https://iptv-org.github.io/iptv/categories/sports.m3u', cat: 'sport', limit: 400 },
+      { id: 'news', name: '📰 Jahon Yangiliklari', desc: 'iptv-org/news.m3u — 24/7 xalqaro axborot', url: 'https://iptv-org.github.io/iptv/categories/news.m3u', cat: 'news', limit: 400 },
+      { id: 'movies', name: '🎬 Bepul Kino kanallari', desc: 'iptv-org/movies.m3u — filmlar va seriallar', url: 'https://iptv-org.github.io/iptv/categories/movies.m3u', cat: 'movies', limit: 400 },
+      { id: 'music', name: '🎵 Jahon Musiqa kanallari', desc: 'iptv-org/music.m3u — musiqiy telekanallar', url: 'https://iptv-org.github.io/iptv/categories/music.m3u', cat: 'music', limit: 300 },
+      { id: 'kids', name: '🧸 Bolalar va Multfilmlar', desc: 'iptv-org/kids.m3u — oilaviy va bolalar TV', url: 'https://iptv-org.github.io/iptv/categories/kids.m3u', cat: 'kids', limit: 300 },
+      { id: 'ru', name: '🇷🇺 Rossiya va MDH kanallari', desc: 'iptv-org/ru.m3u — ochiq ruscha efirlar', url: 'https://iptv-org.github.io/iptv/countries/ru.m3u', cat: 'general', limit: 400 },
+      { id: 'tr', name: '🇹🇷 Turkiya kanallari', desc: 'iptv-org/tr.m3u — TRT va turk kanallari', url: 'https://iptv-org.github.io/iptv/countries/tr.m3u', cat: 'general', limit: 300 }
+    ];
+
+    const CATS_META = [
+      { id: 'all', icon: '🕌', label: { uz: 'Barchasi', uzc: 'Барчаси', ru: 'Все', en: 'All' } },
+      { id: 'general', icon: '🏛', label: { uz: 'Umumiy', uzc: 'Умумий', ru: 'Общие', en: 'General' } },
+      { id: 'news', icon: '📜', label: { uz: 'Yangiliklar', uzc: 'Янгиликлар', ru: 'Новости', en: 'News' } },
+      { id: 'sport', icon: '🏇', label: { uz: 'Sport', uzc: 'Спорт', ru: 'Спорт', en: 'Sports' } },
+      { id: 'movies', icon: '🎞', label: { uz: 'Kino', uzc: 'Кино', ru: 'Кино', en: 'Movies' } },
+      { id: 'music', icon: '🪕', label: { uz: 'Musiqa', uzc: 'Мусиқа', ru: 'Музыка', en: 'Music' } },
+      { id: 'kids', icon: '🪁', label: { uz: 'Bolalar', uzc: 'Болалар', ru: 'Детям', en: 'Kids' } },
+      { id: 'science', icon: '🧭', label: { uz: 'Fan & Tabiat', uzc: 'Фан & Табиат', ru: 'Наука', en: 'Science' } }
+    ];
+
+    const EPG_SCHEDULE = [
+      { id: 'e1', time: '07:00', chId: 'uz1', title: 'Tonggi Axborot 24' },
+      { id: 'e2', time: '09:30', chId: 'uz6', title: 'Bolajon — Quvnoq multfilmlar' },
+      { id: 'e3', time: '12:00', chId: 'uz2', title: 'Assalom O‘zbekiston (Tushki son)' },
+      { id: 'e4', time: '15:00', chId: 'uz9', title: 'Dunyo Bo‘ylab — Tabiat mo‘jizalari' },
+      { id: 'e5', time: '18:30', chId: 'uz3', title: 'Sport UZ — Futbol sharhi va jonli o‘yin' },
+      { id: 'e6', time: '20:00', chId: 'uz1', title: 'Axborot 24 — Kun yakunlari' },
+      { id: 'e7', time: '21:15', chId: 'uz8', title: 'Kinoteatr — Kechki premyera' },
+      { id: 'e8', time: '23:00', chId: 'uz7', title: 'Navo — Tungi sokin xitlar' }
+    ];
+
+    const I18N = {
+      uz: {
+        live: 'JONLI', search: 'Kanal qidirish...', recent: 'Oxirgi tomosha qilingan', clear: 'Tozalash',
+        channelsCount: 'ta ochiq kanal', settings: 'Sozlamalar', epg: 'Dastur', cal: 'Kalendar',
+        theme: 'Mavzu (Tungi / Kunduzgi)', darkBtn: '🌙 Tungi', lightBtn: '☀ Kunduzgi',
+        themeDarkToast: '🌙 Tungi rejim yoqildi', themeLightToast: '☀ Kunduzgi sut rang rejim yoqildi',
+        lightPalSub: '☀ Kunduzgi fon tusini tanlang:',
+        palPearl: '🥛 Sut rang', palWarm: '🌅 Qum-tosh', palSky: '☁ Bulut', palMint: '🌿 Mayin yashil',
+        lang: 'Interfeys tili', langSaved: 'Til yangilandi',
+        streamTitle: '📡 Oqimlarni boshqarish va bepul M3U',
+        streamSub: 'Kanallar signalini tekshiring, bepul ochiq M3U bazalarini yuklang yoki yashirilgan kanallarni qaytaring.',
+        scanBtn: '📡 Signalni tekshirish', scanningBtn: '⏳ Tekshirilmoqda...',
+        workingBtn: '✓ Faqat ishlayotganlar', autoM3uBtn: '🔄 Bepul M3U',
+        hiddenBtn: '👁 Yashirilganlar',
+        customTitle: '➕ Shaxsiy kanal yoki .m3u pleylist qo‘shish',
+        customSub: 'Jonli .m3u8 oqim yoki tayyor .m3u pleylist havolasini kiriting.',
+        customNamePh: 'Kanal nomi (masalan: Mening TV)', addBtn: 'Qo‘shish',
+        syncTitle: '📲 Gadjetlararo ko‘chirish va zaxira',
+        syncSub: 'Barcha sevimli, qadalgan va shaxsiy kanallaringizni boshqa telefon yoki Smart TV ga ko‘chiring.',
+        syncCodeBtn: '🔗 Ko‘chirish kodi / Havola', jsonExp: '⬇ JSON Eksport', jsonImp: '⬆ JSON Import',
+        epgTitle: '📺 Bugungi teleko‘rsatuvlar dasturi', remindOn: '🔔 Yoqilgan', remindOff: '🔕 Eslat',
+        calSel: 'Tanlangan sana:', calNotePh: 'Shu kun uchun eslatma yozing...', saveBtn: 'Saqlash',
+        months: ['Yanvar', 'Fevral', 'Mart', 'Aprel', 'May', 'Iyun', 'Iyul', 'Avgust', 'Sentabr', 'Oktabr', 'Noyabr', 'Dekabr'],
+        navHome: 'Bosh sahifa', navCats: 'Kategoriyalar', navFavs: 'Sevimlilar', navSettings: 'Sozlamalar',
+        catCount: 'ta kanal', liveStream: 'Jonli efir', statusLive: '● JONLI',
+        pFav: '☆ Sevimli', pFaved: '★ Sevimlida', pPin: '📌 Qadash', pPinned: '📌 Qadalgan',
+        pFs: '⛶ Kattalashtirish', pQual: 'HD Sifat', pSleep: '⏱ Taymer', pShare: '↗ Ulashish',
+        allCh: 'Barcha kanallar', aiTitle: 'Zefir AI', aiPh: 'Zefirdan kanal, sport yoki efir so‘rang...',
+        aiNewChat: '+ Yangi', aiHistBtn: '🕘 Tarix', aiHistEmpty: 'Saqlangan chatlar tarixi hozircha bo‘sh.',
+        aiWelcome: 'Salom men Zefir man! Qaysi jonli telekanal, sport, kino yoki internetdan biror ma’lumot topib beray? Quyidagi takliflardan tanlang yoki istalgan savolingizni yozing:',
+        aiSugs: [
+          { label: '⚽ Jonli sport', q: 'Hozir qaysi sport kanallari bor va bugun futbol bormi?' },
+          { label: '📺 Tele-dastur', q: 'Bugungi teleko‘rsatuvlar dasturida nimalar bor?' },
+          { label: '📰 Yangiliklar', q: 'O‘zbekiston va jahondagi eng muhim so‘nggi yangiliklarni topib ber' },
+          { label: '🎬 Kino tavsiya', q: 'Kechqurun ko‘rish uchun yaxshi kino va kino kanal tavsiya qil' },
+          { label: '🌐 Saytlar topish', q: 'Bepul kino va sport ko‘rish uchun foydali rasmiy saytlarni topib ber' }
+        ],
+        emptyFav: 'Hozircha sevimli kanallar yo‘q. Kanal kartasidagi ★ tugmasini bosing.',
+        emptySearch: 'Mos kanal topilmadi.',
+        editUrlSub: 'Yangi .m3u8 jonli efir manzilini kiriting yoki sinab ko‘ring.',
+        editTest: '📡 Sinash', editReset: '↺ Asl holat',
+        m3uModalTitle: '🔄 Bepul ochiq M3U bazalarini yuklash',
+        m3uModalSub: 'Quyidagi ochiq bepul manbalardan (iptv-org) jonli kanallarni 1 bosishda tortib oling. Takroriy kanallar avtomatik filtrlanadi.',
+        m3uLoadBtn: 'Yuklash',
+        syncModalTitle: '📲 Gadjetlararo tezkor ko‘chirish',
+        syncStep1: '1) Boshqa gadjetga uzatish: Quyidagi kodni yoki tayyor havolani nusxalab, boshqa telefon/TV ga yuboring.',
+        syncCopyCode: '📋 Kodni nusxalash', syncCopyLink: '🔗 Tayyor havolani nusxalash',
+        syncStep2: '2) Boshqa gadjetdan qabul qilish: Olingan kodni shu yerga qo‘ying va «Qabul qilish» ni bosing.',
+        syncImportPh: 'zEfir sync kodini shu yerga joylashtiring...',
+        syncApply: '✓ Qabul qilish va yangilash'
+      },
+      uzc: {
+        live: 'ЖОНЛИ', search: 'Канал қидириш...', recent: 'Охирги томоша қилинган', clear: 'Тозалаш',
+        channelsCount: 'та очиқ канал', settings: 'Созламалар', epg: 'Дастур', cal: 'Календар',
+        theme: 'Мавзу (Тунги / Кундузги)', darkBtn: '🌙 Тунги', lightBtn: '☀ Кундузги',
+        themeDarkToast: '🌙 Тунги режим ёқилди', themeLightToast: '☀ Кундузги сут ранг режим ёқилди',
+        lightPalSub: '☀ Кундузги фон тусини танланг:',
+        palPearl: '🥛 Сут ранг', palWarm: '🌅 Қум-тош', palSky: '☁ Булут', palMint: '🌿 Майин яшил',
+        lang: 'Интерфейс тили', langSaved: 'Тил янгиланди',
+        streamTitle: '📡 Оқимларни бошқариш ва бепул M3U',
+        streamSub: 'Каналлар сигналини текширинг, бепул очиқ M3U базаларини юкланг ёки яширилган каналларни қайтаринг.',
+        scanBtn: '📡 Сигнални текшириш', scanningBtn: '⏳ Текширилмоқда...',
+        workingBtn: '✓ Фақат ишлаётганлар', autoM3uBtn: '🔄 Бепул M3U',
+        hiddenBtn: '👁 Яширилганлар',
+        customTitle: '➕ Шахсий канал ёки .m3u плейлист қўшиш',
+        customSub: 'Жонли .m3u8 оқим ёки тайёр .m3u плейлист ҳаволасини киритинг.',
+        customNamePh: 'Канал номи (масалан: Менинг ТВ)', addBtn: 'Қўшиш',
+        syncTitle: '📲 Гаджетлараро кўчириш ва захира',
+        syncSub: 'Барча севимли, қадалган ва шахсий каналларингизни бошқа телефон ёки Smart TV га кўчиринг.',
+        syncCodeBtn: '🔗 Кўчириш коди / Ҳавола', jsonExp: '⬇ JSON Экспорт', jsonImp: '⬆ JSON Импорт',
+        epgTitle: '📺 Бугунги телекўрсатувлар дастури', remindOn: '🔔 Ёқилган', remindOff: '🔕 Эслат',
+        calSel: 'Танланган сана:', calNotePh: 'Шу кун учун эслатма ёзинг...', saveBtn: 'Сақлаш',
+        months: ['Январ', 'Феврал', 'Март', 'Апрел', 'Май', 'Июн', 'Июл', 'Август', 'Сентябр', 'Октябр', 'Ноябр', 'Декабр'],
+        navHome: 'Бош саҳифа', navCats: 'Категориялар', navFavs: 'Севимлилар', navSettings: 'Созламалар',
+        catCount: 'та канал', liveStream: 'Жонли эфир', statusLive: '● ЖОНЛИ',
+        pFav: '☆ Севимли', pFaved: '★ Севимлида', pPin: '📌 Қадаш', pPinned: '📌 Қадалган',
+        pFs: '⛶ Катталаштириш', pQual: 'HD Сифат', pSleep: '⏱ Таймер', pShare: '↗ Улашиш',
+        allCh: 'Барча каналлар', aiTitle: 'Zefir AI', aiPh: 'Zefirдан канал, спорт ёки эфир сўранг...',
+        aiNewChat: '+ Янги', aiHistBtn: '🕘 Тарих', aiHistEmpty: 'Сақланган чатлар тарихи ҳозирча бўш.',
+        aiWelcome: 'Салом мен Zefir ман! Қайси жонли телеканал, спорт, кино ёки интернетдан бирор маълумот топиб берай? Қуйидаги таклифлардан танланг ёки саволингизни ёзинг:',
+        aiSugs: [
+          { label: '⚽ Жонли спорт', q: 'Ҳозир қайси спорт каналлари бор ва бугун футбол борми?' },
+          { label: '📺 Теледастур', q: 'Бугунги телекўрсатувлар дастурида нималар бор?' },
+          { label: '📰 Янгиликлар', q: 'Ўзбекистон ва жаҳондаги энг муҳим сўнгги янгиликларни топиб бер' },
+          { label: '🎬 Кино тавсия', q: 'Кечқурун кўриш учун яхши кино ва кино канал тавсия қил' },
+          { label: '🌐 Сайтлар', q: 'Фойдали расмий спорт ва кино сайтларини интернетдан топиб бер' }
+        ],
+        emptyFav: 'Ҳозирча севимли каналлар йўқ. Канал картасидаги ★ тугмасини босинг.',
+        emptySearch: 'Мос канал топилмади.',
+        editUrlSub: 'Янги .m3u8 жонли эфир манзилини киритинг ёки синаб кўринг.',
+        editTest: '📡 Синаш', editReset: '↺ Асл ҳолат',
+        m3uModalTitle: '🔄 Бепул очиқ M3U базаларини юклаш',
+        m3uModalSub: 'Қуйидаги очиқ бепул манбалардан (iptv-org) жонли каналларни 1 босишда тортиб олинг.',
+        m3uLoadBtn: 'Юклаш',
+        syncModalTitle: '📲 Гаджетлараро тезкор кўчириш',
+        syncStep1: '1) Бошқа гаджетга узатиш: Қуйидаги кодни ёки тайёр ҳаволани нусхалаб, бошқа телефон/ТВ га юборинг.',
+        syncCopyCode: '📋 Кодни нусхалаш', syncCopyLink: '🔗 Тайёр ҳаволани нусхалаш',
+        syncStep2: '2) Бошқа гаджетдан қабул қилиш: Олинган кодни шу ерга қўйинг ва «Қабул қилиш» ни босинг.',
+        syncImportPh: 'zEfir sync кодини шу ерга жойлаштиринг...',
+        syncApply: '✓ Қабул қилиш ва янгилаш'
+      },
+      ru: {
+        live: 'ЭФИР', search: 'Поиск канала...', recent: 'Недавно просмотренные', clear: 'Очистить',
+        channelsCount: 'открытых каналов', settings: 'Настройки', epg: 'Программа', cal: 'Календарь',
+        theme: 'Тема (Тёмная / Светлая)', darkBtn: '🌙 Тёмная', lightBtn: '☀ Светлая',
+        themeDarkToast: '🌙 Тёмный режим включён', themeLightToast: '☀ Молочный дневной режим включён',
+        lightPalSub: '☀ Выберите мягкий оттенок фона:',
+        palPearl: '🥛 Молочный', palWarm: '🌅 Песчаник', palSky: '☁ Облако', palMint: '🌿 Мята',
+        lang: 'Язык интерфейса', langSaved: 'Язык обновлён',
+        streamTitle: '📡 Управление потоками и бесплатные M3U',
+        streamSub: 'Проверьте сигнал каналов, загрузите открытые базы M3U или верните скрытые каналы.',
+        scanBtn: '📡 Проверить сигнал', scanningBtn: '⏳ Проверка...',
+        workingBtn: '✓ Только рабочие', autoM3uBtn: '🔄 Бесплатные M3U',
+        hiddenBtn: '👁 Скрытые',
+        customTitle: '➕ Добавить свой канал или .m3u плейлист',
+        customSub: 'Введите прямую ссылку на поток .m3u8 или плейлист .m3u.',
+        customNamePh: 'Название канала (например: Мой ТВ)', addBtn: 'Добавить',
+        syncTitle: '📲 Перенос между гаджетами и резерв',
+        syncSub: 'Перенесите избранные, закреплённые и свои каналы на другой телефон или Smart TV.',
+        syncCodeBtn: '🔗 Код переноса / Ссылка', jsonExp: '⬇ JSON Экспорт', jsonImp: '⬆ JSON Импорт',
+        epgTitle: '📺 Телепрограмма на сегодня', remindOn: '🔔 Включено', remindOff: '🔕 Напомнить',
+        calSel: 'Выбранная дата:', calNotePh: 'Напишите заметку на этот день...', saveBtn: 'Сохранить',
+        months: ['Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь', 'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'],
+        navHome: 'Главная', navCats: 'Категории', navFavs: 'Избранное', navSettings: 'Настройки',
+        catCount: 'каналов', liveStream: 'Прямой эфир', statusLive: '● ЭФИР',
+        pFav: '☆ В избранное', pFaved: '★ В избранном', pPin: '📌 Закрепить', pPinned: '📌 Закреплено',
+        pFs: '⛶ На весь экран', pQual: 'HD Качество', pSleep: '⏱ Таймер', pShare: '↗ Поделиться',
+        allCh: 'Все каналы', aiTitle: 'Zefir AI', aiPh: 'Спросите Zefir о канале, спорте или эфире...',
+        aiNewChat: '+ Новый', aiHistBtn: '🕘 История', aiHistEmpty: 'История чатов пока пуста.',
+        aiWelcome: 'Привет, я Zefir! Могу найти прямой телеканал, расписание передач, фильмы или информацию и сайты в интернете. Выберите подсказку ниже или задайте вопрос:',
+        aiSugs: [
+          { label: '⚽ Спорт эфир', q: 'Какие спортивные каналы есть и какие матчи сегодня?' },
+          { label: '📺 Телепрограмма', q: 'Что сегодня в программе телепередач?' },
+          { label: '📰 Свежие новости', q: 'Найди главные новости Узбекистана и мира на сегодня' },
+          { label: '🎬 Совет по кино', q: 'Посоветуй хороший фильм на вечер и киноканал' },
+          { label: '🌐 Полезные сайты', q: 'Найди популярные легальные сайты для просмотра кино и спорта' }
+        ],
+        emptyFav: 'Избранных каналов пока нет. Нажмите ★ на карточке канала.',
+        emptySearch: 'Каналы не найдены.',
+        editUrlSub: 'Введите новый адрес потока .m3u8 или проверьте его.',
+        editTest: '📡 Проверить', editReset: '↺ По умолчанию',
+        m3uModalTitle: '🔄 Загрузка бесплатных баз M3U',
+        m3uModalSub: 'Загрузите открытые каналы из баз iptv-org в один клик. Дубликаты фильтруются автоматически.',
+        m3uLoadBtn: 'Загрузить',
+        syncModalTitle: '📲 Быстрый перенос между гаджетами',
+        syncStep1: '1) Передача на другой гаджет: Скопируйте код или готовую ссылку и отправьте на телефон/ТВ.',
+        syncCopyCode: '📋 Копировать код', syncCopyLink: '🔗 Копировать ссылку',
+        syncStep2: '2) Приём с другого гаджета: Вставьте полученный код сюда и нажмите «Применить».',
+        syncImportPh: 'Вставьте код синхронизации zEfir сюда...',
+        syncApply: '✓ Применить и обновить'
+      },
+      en: {
+        live: 'LIVE', search: 'Search channel...', recent: 'Recently watched', clear: 'Clear',
+        channelsCount: 'open channels', settings: 'Settings', epg: 'Guide', cal: 'Calendar',
+        theme: 'Theme (Dark / Light)', darkBtn: '🌙 Dark', lightBtn: '☀ Light',
+        themeDarkToast: '🌙 Dark mode enabled', themeLightToast: '☀ Milky daylight mode enabled',
+        lightPalSub: '☀ Choose soft daylight tone:',
+        palPearl: '🥛 Milky Cream', palWarm: '🌅 Sandstone', palSky: '☁ Soft Sky', palMint: '🌿 Sage Mint',
+        lang: 'Interface language', langSaved: 'Language updated',
+        streamTitle: '📡 Stream Manager & Free M3U',
+        streamSub: 'Scan channel signals, fetch open M3U packs, or restore hidden channels.',
+        scanBtn: '📡 Scan Signals', scanningBtn: '⏳ Scanning...',
+        workingBtn: '✓ Working Only', autoM3uBtn: '🔄 Free M3U',
+        hiddenBtn: '👁 Hidden',
+        customTitle: '➕ Add Custom Channel or .m3u Playlist',
+        customSub: 'Enter a live .m3u8 stream URL or an .m3u playlist link.',
+        customNamePh: 'Channel name (e.g. My TV)', addBtn: 'Add',
+        syncTitle: '📲 Gadget-to-Gadget Sync & Backup',
+        syncSub: 'Transfer your favorites, pinned and custom channels to another phone or Smart TV.',
+        syncCodeBtn: '🔗 Sync Code / Link', jsonExp: '⬇ JSON Export', jsonImp: '⬆ JSON Import',
+        epgTitle: '📺 Today’s TV Guide', remindOn: '🔔 Reminded', remindOff: '🔕 Remind',
+        calSel: 'Selected date:', calNotePh: 'Write a note for this date...', saveBtn: 'Save',
+        months: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
+        navHome: 'Home', navCats: 'Categories', navFavs: 'Favorites', navSettings: 'Settings',
+        catCount: 'channels', liveStream: 'Live broadcast', statusLive: '● LIVE',
+        pFav: '☆ Favorite', pFaved: '★ Favorited', pPin: '📌 Pin', pPinned: '📌 Pinned',
+        pFs: '⛶ Fullscreen', pQual: 'HD Quality', pSleep: '⏱ Timer', pShare: '↗ Share',
+        allCh: 'All channels', aiTitle: 'Zefir AI', aiPh: 'Ask Zefir for a channel, sport or live stream...',
+        aiNewChat: '+ New', aiHistBtn: '🕘 History', aiHistEmpty: 'Chat history is empty yet.',
+        aiWelcome: 'Hello, I am Zefir! I can find live TV channels, today’s guide, movie tips, or search the web for you. Pick a suggestion below or ask anything:',
+        aiSugs: [
+          { label: '⚽ Live Sports', q: 'Which sports channels are available and any big matches today?' },
+          { label: '📺 TV Guide', q: 'What is on today’s TV schedule?' },
+          { label: '📰 Top News', q: 'Find the latest major news in Uzbekistan and the world today' },
+          { label: '🎬 Movie Tip', q: 'Recommend a great movie to watch tonight and a movie channel' },
+          { label: '🌐 Useful Sites', q: 'Find useful official websites for watching movies and sports' }
+        ],
+        emptyFav: 'No favorite channels yet. Tap ★ on any channel card.',
+        emptySearch: 'No matching channels found.',
+        editUrlSub: 'Enter a new live .m3u8 stream URL or test it.',
+        editTest: '📡 Test', editReset: '↺ Reset',
+        m3uModalTitle: '🔄 Fetch Free Open M3U Packs',
+        m3uModalSub: 'Import free live channels from iptv-org in one tap. Duplicates are filtered automatically.',
+        m3uLoadBtn: 'Load',
+        syncModalTitle: '📲 Quick Gadget-to-Gadget Sync',
+        syncStep1: '1) Send to another gadget: Copy the code or ready link and send it to your phone/TV.',
+        syncCopyCode: '📋 Copy Code', syncCopyLink: '🔗 Copy Link',
+        syncStep2: '2) Receive from another gadget: Paste the received code here and tap "Apply".',
+        syncImportPh: 'Paste zEfir sync code here...',
+        syncApply: '✓ Apply & Update'
+      }
+    };
+
+    // =========================================================================
+    // APP STATE (LOCALSTORAGE PERSISTED)
+    // =========================================================================
+    function loadJSON(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch (e) { return fallback; }
+    }
+    function saveJSON(key, val) {
+      try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {}
+    }
+
+    const state = {
+      tab: 'home',
+      settingsSub: 'general',
+      cat: 'all',
+      search: '',
+      theme: localStorage.getItem('zefir_theme') || 'dark',
+      lightPalette: localStorage.getItem('zefir_light_pal') || 'pearl',
+      lang: localStorage.getItem('zefir_lang') || 'uz',
+      layout: localStorage.getItem('zefir_layout') || 'grid',
+      favs: loadJSON('zefir_favs', []),
+      pins: loadJSON('zefir_pins', []),
+      hidden: loadJSON('zefir_hidden', []),
+      recent: loadJSON('zefir_recent', []),
+      customChannels: loadJSON('zefir_custom', []),
+      worldChannels: [],
+      worldLoaded: false,
+      homeRenderLimit: 60,
+      urlOverrides: loadJSON('zefir_overrides', {}),
+      epgReminders: loadJSON('zefir_epg_rem', []),
+      calNotes: loadJSON('zefir_cal_notes', {}),
+      aiSessions: loadJSON('zefir_ai_sessions', []),
+      aiCurrentSessionId: null,
+      aiViewingHistory: false,
+      streamStatus: {},
+      workingOnly: false,
+      scanning: false,
+      currentChannelId: null,
+      editingChannelId: null,
+      isMini: false,
+      isLocked: false,
+      isFill: false,
+      isPseudoFs: false,
+      brightnessLevel: 100,
+      sleepMinutes: 0,
+      sleepTimerRef: null,
+      hls: null,
+      overlayTimer: null,
+      calYear: new Date().getFullYear(),
+      calMonth: new Date().getMonth(),
+      calSelectedKey: null
+    };
+
+    // =========================================================================
+    // HELPERS
+    // =========================================================================
+    function escHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('hidden');
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => t.classList.add('hidden'), 2600);
+    }
+
+    function copyTextSafe(text) {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function triggerViewAnimation(el) {
+      if (!el) return;
+      el.classList.remove('view-animate');
+      void el.offsetWidth;
+      el.classList.add('view-animate');
+    }
+
+    function updateClock() {
+      const el = document.getElementById('liveClock');
+      if (!el) return;
+      const now = new Date();
+      el.textContent = now.toTimeString().slice(0, 8);
+    }
+
+    function renderChannelLogoHtml(ch, extraClass) {
+      const cls = `ch-logo ${extraClass || ''}`.trim();
+      const bg = ch.color || 'linear-gradient(135deg,#0f3d47,#0284c7)';
+      if (ch.logoSvg) {
+        return `<div class="${cls}" style="background:${bg};">${ch.logoSvg}</div>`;
+      }
+      if (ch.logoUrl) {
+        return `<div class="${cls}" style="background:${bg};"><img src="${escHtml(ch.logoUrl)}" alt="${escHtml(ch.name)}" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='inline';"><span style="display:none;font-weight:900;">${escHtml(ch.badge || ch.name.slice(0, 3).toUpperCase())}</span></div>`;
+      }
+      return `<div class="${cls}" style="background:${bg};">${escHtml(ch.badge || ch.name.slice(0, 3).toUpperCase())}</div>`;
+    }
+
+    // =========================================================================
+    // NAVIGATION, THEME & FULL I18N LOCALIZATION
+    // =========================================================================
+    function goHomeFromLogo() {
+      const brand = document.getElementById('brandHomeBtn');
+      if (brand) {
+        brand.classList.remove('logo-bounce');
+        void brand.offsetWidth;
+        brand.classList.add('logo-bounce');
+      }
+      state.cat = 'all';
+      state.country = 'all';
+      state.search = '';
+      state.homeRenderLimit = 60;
+      const sInp = document.getElementById('searchInput');
+      if (sInp) sInp.value = '';
+      closeUrlEditor();
+      closeAutoM3uModal();
+      closeSyncModal();
+      const pModal = document.getElementById('playerModal');
+      if (pModal && !pModal.classList.contains('hidden') && !state.isMini) {
+        toggleMiniPlayer();
+      }
+      setTab('home');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function setTab(tab) {
+      state.tab = tab;
+      ['home', 'cats', 'favs', 'settings'].forEach((k) => {
+        const sec = document.getElementById(`view-${k}`);
+        const nav = document.getElementById(`nav-${k}`);
+        if (sec) sec.classList.toggle('hidden', k !== tab);
+        if (nav) nav.classList.toggle('active', k === tab);
+        if (k === tab && sec) triggerViewAnimation(sec);
+      });
+      if (tab === 'home') renderHomeChannels();
+      else if (tab === 'cats') renderCategoriesGrid();
+      else if (tab === 'favs') renderFavoritesGrid();
+      else if (tab === 'settings') {
+        renderCustomChList();
+        renderEpg();
+        renderCalendar();
+      }
+    }
+
+    function setSettingsSubTab(sub) {
+      state.settingsSub = sub;
+      ['general', 'epg', 'cal'].forEach((k) => {
+        const panel = document.getElementById(`settings-${k}`);
+        const btn = document.getElementById(`subtab-${k}`);
+        if (panel) panel.classList.toggle('hidden', k !== sub);
+        if (btn) btn.classList.toggle('active', k === sub);
+        if (k === sub && panel) triggerViewAnimation(panel);
+      });
+      if (sub === 'epg') renderEpg();
+      if (sub === 'cal') renderCalendar();
+    }
+
+    function setTheme(mode) {
+      state.theme = mode;
+      try { localStorage.setItem('zefir_theme', mode); } catch (e) {}
+      applyTheme();
+      const t = I18N[state.lang] || I18N.uz;
+      showToast(mode === 'light' ? t.themeLightToast : t.themeDarkToast);
+    }
+
+    function setLightPalette(pal) {
+      state.lightPalette = pal;
+      try { localStorage.setItem('zefir_light_pal', pal); } catch (e) {}
+      applyTheme();
+    }
+
+    function applyTheme() {
+      const isLight = state.theme === 'light';
+      document.body.classList.toggle('light-mode', isLight);
+      document.body.classList.remove('light-warm', 'light-sky', 'light-mint');
+      if (isLight && state.lightPalette && state.lightPalette !== 'pearl') {
+        document.body.classList.add(`light-${state.lightPalette}`);
+      }
+      const dBtn = document.getElementById('themeDarkBtn');
+      const lBtn = document.getElementById('themeLightBtn');
+      const palWrap = document.getElementById('lightPaletteWrap');
+      if (dBtn) dBtn.classList.toggle('active', !isLight);
+      if (lBtn) lBtn.classList.toggle('active', isLight);
+      if (palWrap) palWrap.classList.toggle('hidden', !isLight);
+      ['pearl', 'warm', 'sky', 'mint'].forEach((p) => {
+        const b = document.getElementById(`lp-${p}`);
+        if (b) b.classList.toggle('active', (state.lightPalette || 'pearl') === p);
+      });
+    }
+
+    function setLang(lang) {
+      state.lang = lang;
+      try { localStorage.setItem('zefir_lang', lang); } catch (e) {}
+      applyLang();
+      const t = I18N[state.lang] || I18N.uz;
+      showToast(t.langSaved);
+    }
+
+    function applyLang() {
+      const t = I18N[state.lang] || I18N.uz;
+      ['uz', 'uzc', 'ru', 'en'].forEach((code) => {
+        const btn = document.getElementById(`lang-${code}`);
+        if (btn) btn.classList.toggle('active', state.lang === code);
+      });
+      const setTxt = (id, val) => { const el = document.getElementById(id); if (el && val !== undefined) el.textContent = val; };
+      setTxt('liveBadgeTxt', t.live);
+      const sInp = document.getElementById('searchInput');
+      if (sInp) sInp.placeholder = t.search;
+      setTxt('subtab-general', t.settings);
+      setTxt('subtab-epg', t.epg);
+      setTxt('subtab-cal', t.cal);
+      setTxt('themeTitleTxt', t.theme);
+      setTxt('themeDarkBtn', t.darkBtn);
+      setTxt('themeLightBtn', t.lightBtn);
+      setTxt('lightPalSubTxt', t.lightPalSub);
+      setTxt('lp-pearl', t.palPearl);
+      setTxt('lp-warm', t.palWarm);
+      setTxt('lp-sky', t.palSky);
+      setTxt('lp-mint', t.palMint);
+      setTxt('langTitleTxt', t.lang);
+      setTxt('streamCtrlTitleTxt', t.streamTitle);
+      setTxt('streamCtrlSubTxt', t.streamSub);
+      setTxt('scanStreamsBtn', state.scanning ? t.scanningBtn : t.scanBtn);
+      setTxt('workingOnlyBtn', t.workingBtn);
+      setTxt('autoM3uBtn', t.autoM3uBtn);
+      setTxt('customAddTitleTxt', t.customTitle);
+      setTxt('customAddSubTxt', t.customSub);
+      const cName = document.getElementById('customNameInput');
+      if (cName) cName.placeholder = t.customNamePh;
+      setTxt('customAddBtnTxt', t.addBtn);
+      setTxt('syncTitleTxt', t.syncTitle);
+      setTxt('syncSubTxt', t.syncSub);
+      setTxt('syncCodeBtnTxt', t.syncCodeBtn);
+      setTxt('jsonExpBtnTxt', t.jsonExp);
+      setTxt('jsonImpBtnTxt', t.jsonImp);
+      setTxt('epgTitleTxt', t.epgTitle);
+      setTxt('calSaveBtnTxt', t.saveBtn);
+      const cNote = document.getElementById('calNoteInput');
+      if (cNote) cNote.placeholder = t.calNotePh;
+      setTxt('playerFsPillBtn', t.pFs);
+      setTxt('playerQualBtn', t.pQual);
+      setTxt('playerShareBtn', t.pShare);
+      setTxt('playerAllChTxt', t.allCh);
+      const pSearch = document.getElementById('playerListSearch');
+      if (pSearch) pSearch.placeholder = t.search;
+      setTxt('editUrlSubTxt', t.editUrlSub);
+      setTxt('editUrlTestBtn', t.editTest);
+      setTxt('editUrlResetBtn', t.editReset);
+      setTxt('editUrlSaveBtn', t.saveBtn);
+      setTxt('autoM3uModalTitle', t.m3uModalTitle);
+      setTxt('autoM3uModalSub', t.m3uModalSub);
+      setTxt('syncModalTitle', t.syncModalTitle);
+      setTxt('syncStep1Txt', t.syncStep1);
+      setTxt('syncCopyCodeBtn', t.syncCopyCode);
+      setTxt('syncCopyLinkBtn', t.syncCopyLink);
+      setTxt('syncStep2Txt', t.syncStep2);
+      const sImp = document.getElementById('syncImportBox');
+      if (sImp) sImp.placeholder = t.syncImportPh;
+      setTxt('syncApplyBtn', t.syncApply);
+      setTxt('aiTitleLabel', t.aiTitle);
+      setTxt('aiNewChatBtn', t.aiNewChat);
+      const aiInp = document.getElementById('aiInput');
+      if (aiInp) aiInp.placeholder = t.aiPh;
+
+      renderAll();
+      renderAiSuggestions();
+      renderAiDrawerView();
+    }
+
+    function cycleLayout() {
+      const modes = ['grid', 'single', 'compact'];
+      state.layout = modes[(modes.indexOf(state.layout) + 1) % modes.length];
+      try { localStorage.setItem('zefir_layout', state.layout); } catch (e) {}
+      renderHomeChannels();
+    }
+
+    function onSearchInput(val) {
+      state.search = val || '';
+      state.homeRenderLimit = 60;
+      if (state.tab !== 'home') setTab('home');
+      else renderHomeChannels();
+    }
+
+    function selectCategory(catId) {
+      state.cat = catId;
+      state.homeRenderLimit = 60;
+      setTab('home');
+    }
+
+    function toggleFav(id, ev) {
+      if (ev) ev.stopPropagation();
+      if (state.favs.includes(id)) state.favs = state.favs.filter((x) => x !== id);
+      else state.favs.unshift(id);
+      saveJSON('zefir_favs', state.favs);
+      updatePlayerMetaButtons();
+      renderAll();
+    }
+
+    function togglePin(id, ev) {
+      if (ev) ev.stopPropagation();
+      if (state.pins.includes(id)) state.pins = state.pins.filter((x) => x !== id);
+      else state.pins.unshift(id);
+      saveJSON('zefir_pins', state.pins);
+      updatePlayerMetaButtons();
+      renderAll();
+    }
+
+    function hideChannel(id, ev) {
+      if (ev) ev.stopPropagation();
+      if (!state.hidden.includes(id)) state.hidden.push(id);
+      saveJSON('zefir_hidden', state.hidden);
+      renderAll();
+      showToast('Kanal yashirildi');
+    }
+
+    function restoreAllHiddenChannels() {
+      state.hidden = [];
+      saveJSON('zefir_hidden', state.hidden);
+      renderAll();
+      showToast('Barcha yashirilgan kanallar qaytarildi');
+    }
+
+    function pushRecentChannel(id) {
+      state.recent = [id, ...state.recent.filter((x) => x !== id)].slice(0, 8);
+      saveJSON('zefir_recent', state.recent);
+    }
+
+    // =========================================================================
+    // CHANNEL AGGREGATION, FILTERING & LIVE PROGRAM HELPERS
+    // =========================================================================
+    function getAllChannels(includeHidden) {
+      const merged = [
+        ...state.customChannels,
+        ...BASE_CHANNELS,
+        ...state.worldChannels
+      ];
+      const byId = new Map();
+      let seq = 1;
+      merged.forEach((raw) => {
+        if (!raw || !raw.id || byId.has(raw.id)) return;
+        const overriddenUrl = state.urlOverrides && state.urlOverrides[raw.id];
+        byId.set(raw.id, {
+          ...raw,
+          num: raw.num || seq,
+          url: overriddenUrl || raw.url
+        });
+        seq++;
+      });
+
+      const list = Array.from(byId.values()).filter((ch) => {
+        if (!includeHidden && state.hidden.includes(ch.id)) return false;
+        if (state.workingOnly && state.streamStatus[ch.id]?.state === 'fail') return false;
+        return true;
+      });
+
+      // Pinned channels come first, followed by verified working channels, then default order
+      return list.sort((a, b) => {
+        const aPin = state.pins.includes(a.id) ? 1 : 0;
+        const bPin = state.pins.includes(b.id) ? 1 : 0;
+        if (aPin !== bPin) return bPin - aPin;
+
+        const aFav = state.favs.includes(a.id) ? 1 : 0;
+        const bFav = state.favs.includes(b.id) ? 1 : 0;
+        if (aFav !== bFav) return bFav - aFav;
+
+        const aOk = state.streamStatus[a.id]?.state === 'ok' ? 1 : 0;
+        const bOk = state.streamStatus[b.id]?.state === 'ok' ? 1 : 0;
+        if (aOk !== bOk) return bOk - aOk;
+
+        return (a.num || 9999) - (b.num || 9999);
+      });
+    }
+
+    function getVisibleHomeChannels() {
+      const all = getAllChannels(false);
+      const q = (state.search || '').trim().toLowerCase();
+      return all.filter((ch) => {
+        if (state.cat && state.cat !== 'all' && ch.cat !== state.cat) return false;
+        if (!q) return true;
+        return (
+          String(ch.name || '').toLowerCase().includes(q) ||
+          String(ch.desc || '').toLowerCase().includes(q) ||
+          String(ch.cat || '').toLowerCase().includes(q) ||
+          String(ch.num || '') === q
+        );
+      });
+    }
+
+    function getNowProgramForChannel(chId) {
+      const match = EPG_SCHEDULE.find((item) => item.chId === chId);
+      return match ? `▶ ${match.time} • ${match.title}` : '';
+    }
+
+    // =========================================================================
+    // RENDER CHANNELS, CATEGORIES, FAVORITES & SETTINGS LISTS
+    // =========================================================================
+    function buildChannelCardHtml(ch, idx) {
+      const t = I18N[state.lang] || I18N.uz;
+      const isFav = state.favs.includes(ch.id);
+      const isPin = state.pins.includes(ch.id);
+      const st = state.streamStatus[ch.id];
+      let statusHtml = `<span class="ch-status-pill live">${t.statusLive}</span>`;
+      if (st?.state === 'ok') statusHtml = `<span class="ch-status-pill ok">🟢 OK ${st.ms ? st.ms + 'ms' : ''}</span>`;
+      else if (st?.state === 'fail') statusHtml = `<span class="ch-status-pill fail">↻ Zaxira</span>`;
+      else if (st?.state === 'checking') statusHtml = `<span class="ch-status-pill checking">⏳ ...</span>`;
+
+      const nowProg = getNowProgramForChannel(ch.id);
+      return `
+        <article class="ch-card ${isPin ? 'pinned' : ''}" style="--i:${idx % 24}" onclick="openChannel('${escHtml(ch.id)}')">
+          <div class="ch-card-top">
+            <span class="ch-badge-num">#${ch.num}</span>
+            <div class="ch-card-actions">
+              <button type="button" class="ch-mini-btn ${isPin ? 'active-pin' : ''}" onclick="togglePin('${escHtml(ch.id)}', event)" title="Qadash">📌</button>
+              <button type="button" class="ch-mini-btn ${isFav ? 'active-fav' : ''}" onclick="toggleFav('${escHtml(ch.id)}', event)" title="Sevimli">${isFav ? '★' : '☆'}</button>
+              <button type="button" class="ch-mini-btn" onclick="openUrlEditor('${escHtml(ch.id)}', event)" title="Tahrirlash">✎</button>
+              <button type="button" class="ch-mini-btn" onclick="hideChannel('${escHtml(ch.id)}', event)" title="Yashirish">✕</button>
+            </div>
+          </div>
+          <div class="ch-logo-wrap">${renderChannelLogoHtml(ch)}</div>
+          <div class="ch-name">${escHtml(ch.name)}</div>
+          ${nowProg ? `<div class="ch-now-prog">${escHtml(nowProg)}</div>` : `<div class="ch-desc">${escHtml(ch.desc || t.liveStream)}</div>`}
+          <div class="ch-meta">
+            <span>${escHtml((ch.cat || 'general').toUpperCase())}</span>
+            ${statusHtml}
+          </div>
+        </article>
+      `;
+    }
+
+    function renderCategoryChips() {
+      const wrap = document.getElementById('categoryChips');
+      if (!wrap) return;
+      const lang = state.lang || 'uz';
+      wrap.innerHTML = CATS_META.map((c) => `
+        <button type="button" class="chip ${state.cat === c.id ? 'active' : ''}" onclick="selectCategory('${c.id}')">
+          ${c.icon} ${escHtml(c.label[lang] || c.label.uz)}
+        </button>
+      `).join('');
+    }
+
+    function renderHomeChannels() {
+      renderCategoryChips();
+      const t = I18N[state.lang] || I18N.uz;
+      const allOpen = getAllChannels(false);
+      const countEl = document.getElementById('channelCountTxt');
+      if (countEl) countEl.textContent = `${allOpen.length} ${t.channelsCount}`;
+
+      const hidBtn = document.getElementById('hiddenRestoreBtn');
+      if (hidBtn) {
+        hidBtn.classList.toggle('hidden', state.hidden.length === 0);
+        hidBtn.textContent = `${t.hiddenBtn} (${state.hidden.length})`;
+      }
+
+      const grid = document.getElementById('channelsGrid');
+      if (!grid) return;
+      grid.className = 'channels-grid' + (state.layout === 'single' ? ' layout-single' : (state.layout === 'compact' ? ' layout-compact' : ''));
+
+      const visible = getVisibleHomeChannels();
+      if (!visible.length) {
+        grid.innerHTML = `<div class="empty-state">${escHtml(t.emptySearch)}</div>`;
+        return;
+      }
+
+      const slice = visible.slice(0, state.homeRenderLimit);
+      let html = slice.map((ch, i) => buildChannelCardHtml(ch, i)).join('');
+      if (visible.length > state.homeRenderLimit) {
+        const rem = visible.length - state.homeRenderLimit;
+        html += `<div style="grid-column:1/-1;text-align:center;padding:10px 0;"><button type="button" class="btn-primary" onclick="loadMoreHomeChannels()">🌍 Yana ko‘rsatish (+${Math.min(60, rem)} / ${rem} qoldi)</button></div>`;
+      }
+      grid.innerHTML = html;
+    }
+
+    function loadMoreHomeChannels() {
+      state.homeRenderLimit += 60;
+      renderHomeChannels();
+    }
+
+    function renderCategoriesGrid() {
+      const wrap = document.getElementById('catsGrid');
+      if (!wrap) return;
+      const lang = state.lang || 'uz';
+      const t = I18N[lang] || I18N.uz;
+      const all = getAllChannels(false);
+      wrap.innerHTML = CATS_META.map((c, idx) => {
+        const cnt = c.id === 'all' ? all.length : all.filter((x) => x.cat === c.id).length;
+        return `
+          <div class="cat-big-card" style="--i:${idx}" onclick="selectCategory('${c.id}')">
+            <div class="cat-big-icon">${c.icon}</div>
+            <div class="cat-big-title">${escHtml(c.label[lang] || c.label.uz)}</div>
+            <div class="cat-big-count">${cnt} ${t.catCount}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderFavoritesGrid() {
+      const wrap = document.getElementById('favsGrid');
+      if (!wrap) return;
+      const t = I18N[state.lang] || I18N.uz;
+      const favChs = getAllChannels(false).filter((c) => state.favs.includes(c.id));
+      if (!favChs.length) {
+        wrap.innerHTML = `<div class="empty-state">${escHtml(t.emptyFav)}</div>`;
+        return;
+      }
+      wrap.innerHTML = favChs.map((ch, i) => buildChannelCardHtml(ch, i)).join('');
+    }
+
+    function renderAll() {
+      renderHomeChannels();
+      if (state.tab === 'cats') renderCategoriesGrid();
+      if (state.tab === 'favs') renderFavoritesGrid();
+    }
+
+    // =========================================================================
+    // STREAM SIGNAL SCANNER, URL EDITOR & FREE GLOBAL M3U LOADER
+    // =========================================================================
+    async function probeStreamUrl(url, timeoutMs) {
+      const start = performance.now();
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), timeoutMs || 4500);
+      try {
+        const res = await fetch(url, { method: 'GET', signal: ctrl.signal });
+        clearTimeout(timer);
+        const ms = Math.max(15, Math.round(performance.now() - start));
+        return { ok: res.ok, ms };
+      } catch (e) {
+        clearTimeout(timer);
+        return { ok: false, ms: 0 };
+      }
+    }
+
+    async function scanAllStreams() {
+      if (state.scanning) return;
+      state.scanning = true;
+      const t = I18N[state.lang] || I18N.uz;
+      const btn = document.getElementById('scanStreamsBtn');
+      if (btn) btn.textContent = t.scanningBtn;
+      const list = getAllChannels(false).slice(0, 45);
+      let okCount = 0;
+      await Promise.all(list.map(async (ch) => {
+        state.streamStatus[ch.id] = { state: 'checking', ms: 0 };
+        const r = await probeStreamUrl(ch.url, 4000);
+        if (r.ok) {
+          state.streamStatus[ch.id] = { state: 'ok', ms: r.ms };
+          okCount++;
+        } else {
+          state.streamStatus[ch.id] = { state: 'fail', ms: 0 };
+        }
+      }));
+      state.scanning = false;
+      if (btn) btn.textContent = t.scanBtn;
+      const sum = document.getElementById('signalSummaryTxt');
+      if (sum) sum.textContent = `🟢 ${okCount} / ${list.length} kanal signali tasdiqlandi`;
+      renderHomeChannels();
+    }
+
+    function toggleWorkingOnly() {
+      state.workingOnly = !state.workingOnly;
+      const btn = document.getElementById('workingOnlyBtn');
+      if (btn) btn.classList.toggle('active', state.workingOnly);
+      renderHomeChannels();
+    }
+
+    function openUrlEditor(chId, ev) {
+      if (ev) ev.stopPropagation();
+      const ch = getAllChannels(true).find((c) => c.id === chId);
+      if (!ch) return;
+      state.editingChannelId = chId;
+      document.getElementById('editUrlTitle').textContent = `✎ ${ch.name}`;
+      document.getElementById('editUrlInput').value = state.urlOverrides[chId] || ch.url;
+      document.getElementById('editUrlStatus').textContent = '';
+      document.getElementById('editUrlModal').classList.remove('hidden');
+    }
+
+    function closeUrlEditor() {
+      const m = document.getElementById('editUrlModal');
+      if (m) m.classList.add('hidden');
+      state.editingChannelId = null;
+    }
+
+    async function testEditedUrl() {
+      const url = document.getElementById('editUrlInput').value.trim();
+      const st = document.getElementById('editUrlStatus');
+      if (!url) return;
+      st.textContent = '⏳ Oqim tekshirilmoqda...';
+      const r = await probeStreamUrl(url, 5000);
+      st.textContent = r.ok ? `🟢 Ishlayapti (${r.ms} ms)` : '🔴 CORS yoki tarmoq javob bermadi (baribir saqlab sinash mumkin)';
+    }
+
+    function saveUrlOverride() {
+      const id = state.editingChannelId;
+      const url = document.getElementById('editUrlInput').value.trim();
+      if (!id || !url) return;
+      state.urlOverrides[id] = url;
+      saveJSON('zefir_overrides', state.urlOverrides);
+      closeUrlEditor();
+      renderAll();
+      showToast('Havola saqlandi');
+    }
+
+    function resetUrlOverride() {
+      const id = state.editingChannelId;
+      if (!id) return;
+      delete state.urlOverrides[id];
+      saveJSON('zefir_overrides', state.urlOverrides);
+      closeUrlEditor();
+      renderAll();
+      showToast('Asl havola tiklandi');
+    }
+
+    function parseM3uPlaylist(text, defaultCat, limit) {
+      const lines = text.split(/\r?\n/);
+      const out = [];
+      let curMeta = null;
+      const maxItems = limit || 500;
+      const colors = [
+        'linear-gradient(135deg,#0f3d47,#0284c7)',
+        'linear-gradient(135deg,#064e3b,#0d9488)',
+        'linear-gradient(135deg,#312e81,#4f46e5)',
+        'linear-gradient(135deg,#78350f,#d97706)',
+        'linear-gradient(135deg,#581c87,#9333ea)'
+      ];
+      for (let i = 0; i < lines.length; i++) {
+        const line = lines[i].trim();
+        if (!line) continue;
+        if (line.startsWith('#EXTINF:')) {
+          const logoM = line.match(/tvg-logo="([^"]+)"/i);
+          const grpM = line.match(/group-title="([^"]+)"/i);
+          const countryM = line.match(/tvg-country="([^"]+)"/i);
+          const commaIdx = line.lastIndexOf(',');
+          const title = commaIdx >= 0 ? line.slice(commaIdx + 1).trim() : 'TV Channel';
+          const grp = (grpM ? grpM[1] : '').toLowerCase();
+          let cat = defaultCat || 'general';
+          if (grp.includes('sport')) cat = 'sport';
+          else if (grp.includes('news')) cat = 'news';
+          else if (grp.includes('movie') || grp.includes('cinema')) cat = 'movies';
+          else if (grp.includes('music')) cat = 'music';
+          else if (grp.includes('kid') || grp.includes('anim')) cat = 'kids';
+          else if (grp.includes('doc') || grp.includes('science')) cat = 'science';
+          const rawCountry = (countryM ? countryM[1] : (defaultCat && defaultCat.length === 2 ? defaultCat : '')).trim().toUpperCase();
+          curMeta = {
+            name: title || 'Live TV',
+            logoUrl: logoM ? logoM[1] : '',
+            cat,
+            country: rawCountry || (grpM ? grpM[1] : 'INT')
+          };
+        } else if (!line.startsWith('#') && /^https?:\/\//i.test(line)) {
+          if (!line.toLowerCase().includes('.m3u8')) { curMeta = null; continue; }
+          const meta = curMeta || { name: `Channel ${out.length + 1}`, logoUrl: '', cat: defaultCat || 'general', country: '' };
+          out.push({
+            id: 'w_' + out.length + '_' + Math.abs(line.split('').reduce((a, b) => ((a << 5) - a + b.charCodeAt(0)) | 0, 0)),
+            name: meta.name,
+            cat: meta.cat,
+            country: meta.country,
+            desc: meta.country ? `${meta.country} • Ochiq jonli efir` : 'Ochiq jahon jonli efiri',
+            badge: meta.name.replace(/[^A-Za-z0-9]/g, '').slice(0, 3).toUpperCase() || 'TV',
+            color: colors[out.length % colors.length],
+            logoUrl: meta.logoUrl,
+            url: line
+          });
+          curMeta = null;
+          if (out.length >= maxItems) break;
+        }
+      }
+      return out;
+    }
+
+    function openAutoM3uModal() {
+      const t = I18N[state.lang] || I18N.uz;
+      const listEl = document.getElementById('autoM3uPacksList');
+      listEl.innerHTML = AUTO_M3U_PACKS.map((p) => `
+        <div class="m3u-pack-row">
+          <div style="min-width:0;flex:1;">
+            <div style="font-size:13px;font-weight:800;">${escHtml(p.name)}</div>
+            <div style="font-size:11px;color:var(--text-muted);">${escHtml(p.desc)}</div>
+          </div>
+          <button type="button" class="btn-primary" style="padding:7px 12px;font-size:12px;" onclick="fetchFreeM3uPack('${p.id}', false)">${escHtml(t.m3uLoadBtn)}</button>
+        </div>
+      `).join('');
+      document.getElementById('autoM3uStatus').textContent = '';
+      document.getElementById('autoM3uModal').classList.remove('hidden');
+    }
+
+    function closeAutoM3uModal() {
+      const m = document.getElementById('autoM3uModal');
+      if (m) m.classList.add('hidden');
+    }
+
+    async function fetchFreeM3uPack(packId, silent) {
+      const pack = AUTO_M3U_PACKS.find((p) => p.id === packId) || AUTO_M3U_PACKS[0];
+      const stEl = document.getElementById('autoM3uStatus');
+      if (stEl && !silent) stEl.textContent = `⏳ ${pack.name} yuklanmoqda...`;
+      try {
+        const res = await fetch(pack.url);
+        const txt = await res.text();
+        const parsed = parseM3uPlaylist(txt, pack.cat, pack.limit || 600);
+        const existingUrls = new Set([...BASE_CHANNELS, ...state.customChannels, ...state.worldChannels].map((c) => c.url));
+        const fresh = parsed.filter((c) => !existingUrls.has(c.url));
+        state.worldChannels = [...state.worldChannels, ...fresh];
+        state.worldLoaded = true;
+        renderHomeChannels();
+        if (stEl && !silent) stEl.textContent = `✅ +${fresh.length} ta yangi bepul kanal qo‘shildi!`;
+        if (!silent) showToast(`+${fresh.length} ta kanal ulandi`);
+      } catch (e) {
+        if (stEl && !silent) stEl.textContent = '⚠️ Manbaga ulanishda xatolik yuz berdi';
+      }
+    }
+
+    async function addCustomChannelOrPlaylist() {
+      const name = document.getElementById('customNameInput').value.trim();
+      const url = document.getElementById('customUrlInput').value.trim();
+      if (!url) return showToast('Havolani kiriting');
+      if (url.toLowerCase().endsWith('.m3u')) {
+        try {
+          const res = await fetch(url);
+          const txt = await res.text();
+          const parsed = parseM3uPlaylist(txt, 'general', 300);
+          state.customChannels = [...state.customChannels, ...parsed];
+          saveJSON('zefir_custom', state.customChannels);
+          renderCustomChList();
+          renderAll();
+          showToast(`✅ +${parsed.length} ta kanal pleylistdan qo‘shildi`);
+        } catch (e) {
+          showToast('Pleylistni yuklab bo‘lmadi');
+        }
+        return;
+      }
+      const ch = {
+        id: 'cust_' + Date.now(),
+        name: name || 'Mening TV',
+        cat: 'general',
+        desc: 'Shaxsiy qo‘shilgan kanal',
+        badge: (name || 'TV').slice(0, 3).toUpperCase(),
+        color: 'linear-gradient(135deg,#0f766e,#0284c7)',
+        url
+      };
+      state.customChannels.unshift(ch);
+      saveJSON('zefir_custom', state.customChannels);
+      document.getElementById('customNameInput').value = '';
+      document.getElementById('customUrlInput').value = '';
+      renderCustomChList();
+      renderAll();
+      showToast('✅ Shaxsiy kanal qo‘shildi');
+    }
+
+    function removeCustomChannel(id) {
+      state.customChannels = state.customChannels.filter((c) => c.id !== id);
+      saveJSON('zefir_custom', state.customChannels);
+      renderCustomChList();
+      renderAll();
+    }
+
+    function renderCustomChList() {
+      const wrap = document.getElementById('customChList');
+      if (!wrap) return;
+      wrap.innerHTML = state.customChannels.map((c) => `
+        <div class="epg-row">
+          <span class="epg-show">${escHtml(c.name)}</span>
+          <button type="button" class="pill-btn" onclick="openChannel('${escHtml(c.id)}')">▶</button>
+          <button type="button" class="recent-clear-btn" onclick="removeCustomChannel('${escHtml(c.id)}')">✕</button>
+        </div>
+      `).join('');
+    }
+
+    // =========================================================================
+    // ZEFIR AI ASSISTANT (LAST 10 CHATS HISTORY + SUGGESTIONS + SMART SEARCH)
+    // =========================================================================
+    function formatAiTextHtml(raw) {
+      const safe = escHtml(raw || '');
+      const bolded = safe.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+      return bolded.split(/\n+/).map((p) => `<p>${p}</p>`).join('');
+    }
+
+    function ensureActiveAiSession() {
+      const t = I18N[state.lang] || I18N.uz;
+      let cur = state.aiSessions.find((s) => s.id === state.aiCurrentSessionId);
+      if (!cur) {
+        if (state.aiSessions.length > 0) {
+          cur = state.aiSessions[0];
+          state.aiCurrentSessionId = cur.id;
+        } else {
+          cur = {
+            id: 'chat_' + Date.now(),
+            title: 'Yangi suhbat',
+            updatedAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+            messages: [{ role: 'bot', text: t.aiWelcome, time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) }]
+          };
+          state.aiSessions = [cur];
+          state.aiCurrentSessionId = cur.id;
+          saveJSON('zefir_ai_sessions', state.aiSessions);
+        }
+      }
+      return cur;
+    }
+
+    function toggleAiDrawer() {
+      const dr = document.getElementById('aiDrawer');
+      const willOpen = dr.classList.contains('hidden');
+      dr.classList.toggle('hidden');
+      if (willOpen) {
+        ensureActiveAiSession();
+        state.aiViewingHistory = false;
+        renderAiSuggestions();
+        renderAiDrawerView();
+      }
+    }
+
+    function startNewAiChat() {
+      const t = I18N[state.lang] || I18N.uz;
+      const nowStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      const sess = {
+        id: 'chat_' + Date.now(),
+        title: 'Yangi suhbat',
+        updatedAt: nowStr,
+        messages: [{ role: 'bot', text: t.aiWelcome, time: nowStr }]
+      };
+      state.aiSessions = [sess, ...state.aiSessions].slice(0, 10);
+      state.aiCurrentSessionId = sess.id;
+      state.aiViewingHistory = false;
+      saveJSON('zefir_ai_sessions', state.aiSessions);
+      renderAiDrawerView();
+    }
+
+    function toggleAiHistoryView() {
+      state.aiViewingHistory = !state.aiViewingHistory;
+      renderAiDrawerView();
+    }
+
+    function openAiSession(id) {
+      state.aiCurrentSessionId = id;
+      state.aiViewingHistory = false;
+      renderAiDrawerView();
+    }
+
+    function deleteAiSession(id, ev) {
+      if (ev) ev.stopPropagation();
+      state.aiSessions = state.aiSessions.filter((s) => s.id !== id);
+      if (state.aiCurrentSessionId === id) {
+        state.aiCurrentSessionId = state.aiSessions[0]?.id || null;
+      }
+      saveJSON('zefir_ai_sessions', state.aiSessions);
+      renderAiDrawerView();
+    }
+
+    function renderAiHistoryList() {
+      const t = I18N[state.lang] || I18N.uz;
+      const panel = document.getElementById('aiHistoryPanel');
+      if (!panel) return;
+      if (!state.aiSessions.length) {
+        panel.innerHTML = `<div class="empty-state">${escHtml(t.aiHistEmpty)}</div>`;
+        return;
+      }
+      panel.innerHTML = state.aiSessions.map((s) => `
+        <div class="drawer-ch-item ${s.id === state.aiCurrentSessionId ? 'active' : ''}" onclick="openAiSession('${escHtml(s.id)}')">
+          <div style="min-width:0;flex:1;">
+            <div style="font-size:13px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">💬 ${escHtml(s.title)}</div>
+            <div style="font-size:11px;color:var(--text-muted);">${s.messages.length} xabar • ${escHtml(s.updatedAt || '')}</div>
+          </div>
+          <button type="button" class="recent-clear-btn" onclick="deleteAiSession('${escHtml(s.id)}', event)">✕</button>
+        </div>
+      `).join('');
+    }
+
+    function renderAiSuggestions() {
+      const t = I18N[state.lang] || I18N.uz;
+      const bar = document.getElementById('aiSuggestionsBar');
+      if (!bar) return;
+      bar.innerHTML = (t.aiSugs || []).map((s, idx) => `
+        <button type="button" class="ai-sug-chip" onclick="pickAiSuggestion(${idx})">${escHtml(s.label)}</button>
+      `).join('');
+    }
+
+    function pickAiSuggestion(idx) {
+      const t = I18N[state.lang] || I18N.uz;
+      const item = (t.aiSugs || [])[idx];
+      if (!item) return;
+      document.getElementById('aiInput').value = item.q;
+      sendAiMessage();
+    }
+
+    function renderAiDrawerView() {
+      const t = I18N[state.lang] || I18N.uz;
+      const histBtn = document.getElementById('aiHistToggleBtn');
+      if (histBtn) histBtn.textContent = `${t.aiHistBtn} (${state.aiSessions.length}/10)`;
+
+      const histPanel = document.getElementById('aiHistoryPanel');
+      const msgBox = document.getElementById('aiMessages');
+      const sugBar = document.getElementById('aiSuggestionsBar');
+      const inpBar = document.getElementById('aiInputBar');
+      if (!histPanel || !msgBox) return;
+
+      histPanel.classList.toggle('hidden', !state.aiViewingHistory);
+      msgBox.classList.toggle('hidden', state.aiViewingHistory);
+      if (sugBar) sugBar.classList.toggle('hidden', state.aiViewingHistory);
+      if (inpBar) inpBar.classList.toggle('hidden', state.aiViewingHistory);
+
+      if (state.aiViewingHistory) {
+        renderAiHistoryList();
+        return;
+      }
+
+      const sess = ensureActiveAiSession();
+      msgBox.innerHTML = sess.messages.map((m, idx) => {
+        if (m.role === 'user') {
+          return `<div class="ai-msg-row user"><div class="ai-bubble user">${escHtml(m.text)}</div></div>`;
+        }
+        const recs = (m.channels || []).map((c) => `
+          <button type="button" class="pill-btn active" style="font-size:11.5px;padding:5px 10px;" onclick="openChannel('${escHtml(c.id)}')">▶ ${escHtml(c.name)}</button>
+        `).join('');
+        const links = (m.links || []).map((l) => `
+          <a class="ai-source-link" href="${escHtml(l.url)}" target="_blank" rel="noopener">🌐 ${escHtml(l.title)}</a>
+        `).join('');
+        return `
+          <div class="ai-msg-row bot">
+            <div class="ai-bot-avatar">zE</div>
+            <div class="ai-bubble bot">
+              <div class="ai-formatted-text">${formatAiTextHtml(m.text)}</div>
+              ${recs ? `<div class="ai-rec-row">${recs}</div>` : ''}
+              ${links ? `<div class="ai-sources-row">${links}</div>` : ''}
+              <div class="ai-bubble-foot">
+                <span>${escHtml(m.time || '')}</span>
+                <button type="button" class="ai-copy-mini" onclick="copyAiMsg(${idx})">📋 Nusxa</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+      msgBox.scrollTop = msgBox.scrollHeight;
+    }
+
+    function copyAiMsg(idx) {
+      const sess = ensureActiveAiSession();
+      const msg = sess.messages[idx];
+      if (msg && copyTextSafe(msg.text)) showToast('Javob nusxalandi');
+    }
+
+    function buildSmartZefirReply(query) {
+      const q = query.toLowerCase();
+      const all = getAllChannels(false);
+      let matched = [];
+      let links = [];
+      let text = '';
+
+      if (q.includes('sport') || q.includes('futbol') || q.includes('boks') || q.includes('match')) {
+        matched = all.filter((c) => c.cat === 'sport').slice(0, 4);
+        text = `⚽ **Sport efirlari bo‘yicha tavsiya:**\nBugun jonli sport musobaqalari va futbol sharhlarini **Sport UZ (#3)** hamda **Red Bull TV (#14)** kanallarida tomosha qilishingiz mumkin. Soat **18:30** da Sport UZ da futbol sharhi boshlanadi.`;
+        links = [
+          { title: 'FIFA+ Jonli Sport', url: 'https://www.plus.fifa.com' },
+          { title: 'Flashscore Natijalar', url: 'https://www.flashscore.com' }
+        ];
+      } else if (q.includes('kino') || q.includes('film') || q.includes('serial') || q.includes('movie')) {
+        matched = all.filter((c) => c.cat === 'movies' || c.id === 'uz2').slice(0, 4);
+        text = `🎬 **Kino va premyeralar:**\nKechki badiiy filmlar uchun **Kinoteatr (#8)** kanalini tavsiya qilaman — bugun soat **21:15** da «Kechki premyera» namoyishi bor.`;
+        links = [
+          { title: 'IMDb Top Filmlar', url: 'https://www.imdb.com/chart/top/' },
+          { title: 'Kinopoisk', url: 'https://www.kinopoisk.ru' }
+        ];
+      } else if (q.includes('yangilik') || q.includes('xabar') || q.includes('news')) {
+        matched = all.filter((c) => c.cat === 'news').slice(0, 4);
+        text = `📰 **Tezkor yangiliklar:**\nO‘zbekiston va jahondagi eng so‘nggi xabarlarni **O'zbekiston 24 (#1)**, **Al Jazeera English (#11)** va **DW News (#12)** kanallaridan 24/7 jonli kuzatishingiz mumkin.`;
+        links = [
+          { title: 'Kun.uz Yangiliklar', url: 'https://kun.uz' },
+          { title: 'Gazeta.uz', url: 'https://www.gazeta.uz' }
+        ];
+      } else if (q.includes('dastur') || q.includes('jadval') || q.includes('schedule')) {
+        const lines = EPG_SCHEDULE.slice(0, 5).map((e) => `• **${e.time}** — ${e.title}`).join('\n');
+        matched = all.slice(0, 3);
+        text = `📺 **Bugungi asosiy teleko‘rsatuvlar dasturi:**\n${lines}`;
+      } else {
+        matched = all.filter((c) =>
+          c.name.toLowerCase().includes(q) ||
+          (c.desc || '').toLowerCase().includes(q) ||
+          (c.country || '').toLowerCase().includes(q)
+        ).slice(0, 4);
+        if (matched.length) {
+          text = `🔎 **«${query}»** so‘rovi bo‘yicha ilovadan ${matched.length} ta mos jonli kanal topildi. Quyidagi tugmani bosib darhol efirni oching:`;
+        } else {
+          matched = all.slice(0, 3);
+          text = `✨ **«${query}»** bo‘yicha ma’lumot:\nIlovada **${all.length} ta** ochiq jahon va milliy telekanallar ulangan. Quyidagi ommabop efirlarni ko‘rishingiz yoki internet manbalaridan izlashishingiz mumkin:`;
+        }
+        links = [
+          { title: `Google: ${query}`, url: `https://www.google.com/search?q=${encodeURIComponent(query)}` },
+          { title: 'Wikipedia', url: `https://uz.wikipedia.org/w/index.php?search=${encodeURIComponent(query)}` }
+        ];
+      }
+      return { text, channels: matched, links };
+    }
+
+    function sendAiMessage() {
+      const inp = document.getElementById('aiInput');
+      const q = (inp.value || '').trim();
+      if (!q) return;
+      inp.value = '';
+
+      const sess = ensureActiveAiSession();
+      const nowStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      if (sess.messages.length <= 1) {
+        sess.title = q.slice(0, 34);
+      }
+      sess.messages.push({ role: 'user', text: q, time: nowStr });
+
+      const reply = buildSmartZefirReply(q);
+      sess.messages.push({
+        role: 'bot',
+        text: reply.text,
+        channels: reply.channels,
+        links: reply.links,
+        time: nowStr
+      });
+      sess.updatedAt = nowStr;
+
+      state.aiSessions = [sess, ...state.aiSessions.filter((s) => s.id !== sess.id)].slice(0, 10);
+      saveJSON('zefir_ai_sessions', state.aiSessions);
+      renderAiDrawerView();
+    }
+
+    // =========================================================================
+    // YOUTUBE-STYLE HLS PLAYER (WITH AUTO-FALLBACK STREAM RECOVERY)
+    // =========================================================================
+    function buildCandidateUrlsForChannel(ch) {
+      const list = [];
+      const pushUnique = (u) => {
+        if (!u || typeof u !== 'string') return;
+        let clean = u.trim();
+        if (location.protocol === 'https:' && clean.startsWith('http://')) {
+          clean = 'https://' + clean.slice(7);
+        }
+        if (clean && !list.includes(clean)) list.push(clean);
+      };
+      pushUnique(ch.url);
+      if (Array.isArray(ch.fallbacks)) ch.fallbacks.forEach(pushUnique);
+      const catFallbacks = VERIFIED_FALLBACK_STREAMS[ch.cat] || VERIFIED_FALLBACK_STREAMS.general;
+      catFallbacks.forEach(pushUnique);
+      return list;
+    }
+
+    function openChannel(chId) {
+      const ch = getAllChannels(true).find((c) => c.id === chId);
+      if (!ch) return;
+      state.currentChannelId = ch.id;
+      pushRecentChannel(ch.id);
+
+      const modal = document.getElementById('playerModal');
+      modal.classList.remove('hidden');
+      if (state.isMini) toggleMiniPlayer();
+
+      document.getElementById('playerChName').textContent = ch.name;
+      document.getElementById('playerChMeta').textContent = `#${ch.num} • ${ch.desc || 'Jonli efir'}`;
+      document.getElementById('streamQualBadge').textContent = '';
+      document.getElementById('playerErrorBox').classList.add('hidden');
+      document.getElementById('playerSpinner').classList.remove('hidden');
+
+      updatePlayerMetaButtons();
+      renderPlayerDrawer(document.getElementById('playerListSearch').value || '');
+
+      const candidates = buildCandidateUrlsForChannel(ch);
+      loadStreamWithFallbacks(ch, candidates, 0);
+      showOverlayTemporarily();
+    }
+
+    function loadStreamWithFallbacks(ch, candidates, attemptIdx) {
+      const video = document.getElementById('hlsVideo');
+      if (state.hls) {
+        try { state.hls.destroy(); } catch (e) {}
+        state.hls = null;
+      }
+
+      if (attemptIdx >= candidates.length) {
+        state.streamStatus[ch.id] = { state: 'fail', ms: 0 };
+        renderHomeChannels();
+        document.getElementById('playerSpinner').classList.add('hidden');
+        document.getElementById('playerErrorBox').classList.remove('hidden');
+        document.getElementById('playerErrorText').textContent = 'Oqim ulanmadi — keyingi kanalga o‘ting';
+        return;
+      }
+
+      const url = candidates[attemptIdx];
+      const isBackup = attemptIdx > 0;
+      if (isBackup) {
+        document.getElementById('playerChMeta').textContent = `#${ch.num} • Zaxira efir oqimi ulanmoqda (${attemptIdx + 1}/${candidates.length})...`;
+      }
+
+      const tryNextFallback = () => {
+        if (state.currentChannelId !== ch.id) return;
+        loadStreamWithFallbacks(ch, candidates, attemptIdx + 1);
+      };
+
+      if (window.Hls && Hls.isSupported()) {
+        const hls = new Hls({
+          enableWorker: true,
+          lowLatencyMode: true,
+          manifestLoadingTimeOut: 6500,
+          manifestLoadingMaxRetry: 1,
+          levelLoadingTimeOut: 6500
+        });
+        state.hls = hls;
+        let settled = false;
+        const guardTimer = setTimeout(() => {
+          if (!settled) {
+            settled = true;
+            tryNextFallback();
+          }
+        }, 7500);
+
+        hls.loadSource(url);
+        hls.attachMedia(video);
+        hls.on(Hls.Events.MANIFEST_PARSED, () => {
+          if (settled) return;
+          settled = true;
+          clearTimeout(guardTimer);
+          state.streamStatus[ch.id] = { state: 'ok', ms: 120 };
+          video.play().catch(() => {});
+          document.getElementById('playerSpinner').classList.add('hidden');
+          document.getElementById('playerErrorBox').classList.add('hidden');
+          document.getElementById('playerChMeta').textContent = `#${ch.num} • ${isBackup ? 'Zaxira jonli efir' : (ch.desc || 'Jonli efir')}`;
+          renderHomeChannels();
+        });
+        hls.on(Hls.Events.LEVEL_SWITCHED, (_, data) => {
+          const lvl = hls.levels[data.level];
+          if (lvl && lvl.height) {
+            document.getElementById('streamQualBadge').textContent = `• ${lvl.height}p`;
+          }
+        });
+        hls.on(Hls.Events.ERROR, (_, data) => {
+          if (data.fatal && !settled) {
+            settled = true;
+            clearTimeout(guardTimer);
+            tryNextFallback();
+          }
+        });
+      } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
+        video.src = url;
+        video.onerror = () => tryNextFallback();
+        video.onloadedmetadata = () => {
+          state.streamStatus[ch.id] = { state: 'ok', ms: 120 };
+          video.play().catch(() => {});
+          document.getElementById('playerSpinner').classList.add('hidden');
+        };
+      } else {
+        document.getElementById('playerSpinner').classList.add('hidden');
+        document.getElementById('playerErrorBox').classList.remove('hidden');
+        document.getElementById('playerErrorText').textContent = 'Brauzer HLS oqimini qo‘llab-quvvatlamaydi';
+      }
+    }
+    async function autoLoadGlobalFreeChannels() {
+      if (state.worldLoaded) return;
+      const countEl = document.getElementById('channelCountTxt');
+      if (countEl) countEl.textContent = '🌍 Jahon bepul kanallari ulanmoqda...';
+      await fetchFreeM3uPack('world_all', true);
+      // Verify first 18 channels in background so working ones are marked green immediately
+      const topList = getAllChannels(false).slice(0, 18);
+      await Promise.all(topList.map(async (ch) => {
+        const r = await probeStreamUrl(ch.url, 3500);
+        if (r.ok) {
+          state.streamStatus[ch.id] = { state: 'ok', ms: r.ms };
+        } else if (Array.isArray(ch.fallbacks) && ch.fallbacks.length) {
+          const fbRes = await probeStreamUrl(ch.fallbacks[0], 3500);
+          state.streamStatus[ch.id] = fbRes.ok ? { state: 'ok', ms: fbRes.ms } : { state: 'fail', ms: r.ms };
+        } else {
+          state.streamStatus[ch.id] = { state: 'fail', ms: r.ms };
+        }
+      }));
+      renderHomeChannels();
+    }
+
+    function closePlayer() {
+      const video = document.getElementById('hlsVideo');
+      try { video.pause(); video.removeAttribute('src'); video.load(); } catch (e) {}
+      if (state.hls) {
+        try { state.hls.destroy(); } catch (e) {}
+        state.hls = null;
+      }
+      exitFullscreenSafe();
+      state.isMini = false;
+      state.isLocked = false;
+      document.getElementById('playerModal').classList.remove('mini-mode');
+      document.getElementById('playerModal').classList.add('hidden');
+      document.getElementById('miniExpandBtns').classList.add('hidden');
+    }
+
+    function stepChannel(dir) {
+      const list = getAllChannels(false);
+      if (!list.length) return;
+      const idx = list.findIndex((c) => c.id === state.currentChannelId);
+      const nextIdx = (idx + dir + list.length) % list.length;
+      openChannel(list[nextIdx].id);
+    }
+
+    function togglePlayPause() {
+      const video = document.getElementById('hlsVideo');
+      if (video.paused) {
+        video.play().catch(() => {});
+        document.getElementById('playPauseBtn').textContent = '⏸';
+      } else {
+        video.pause();
+        document.getElementById('playPauseBtn').textContent = '▶';
+      }
+      showOverlayTemporarily();
+    }
+
+    function toggleMute() {
+      const video = document.getElementById('hlsVideo');
+      video.muted = !video.muted;
+      document.getElementById('muteBtn').textContent = video.muted ? '🔇' : '🔊';
+    }
+
+    function setVolume(v) {
+      const video = document.getElementById('hlsVideo');
+      video.volume = Number(v);
+      video.muted = video.volume === 0;
+      document.getElementById('muteBtn').textContent = video.muted ? '🔇' : '🔊';
+    }
+
+    function toggleMiniPlayer() {
+      state.isMini = !state.isMini;
+      if (state.isMini) exitFullscreenSafe();
+      document.getElementById('playerModal').classList.toggle('mini-mode', state.isMini);
+      document.getElementById('miniExpandBtns').classList.toggle('hidden', !state.isMini);
+    }
+
+    function toggleScreenLock() {
+      state.isLocked = !state.isLocked;
+      document.getElementById('ytOverlay').classList.toggle('hidden', state.isLocked);
+      document.getElementById('unlockBar').classList.toggle('hidden', !state.isLocked);
+    }
+
+    function toggleFitMode() {
+      state.isFill = !state.isFill;
+      document.getElementById('videoStage').classList.toggle('fill-mode', state.isFill);
+      showToast(state.isFill ? 'Ekran to‘ldirildi (Fill)' : 'Asl nisbat (Fit)');
+    }
+
+    function exitFullscreenSafe() {
+      state.isPseudoFs = false;
+      document.getElementById('videoStage').classList.remove('pseudo-fs');
+      document.getElementById('fsBtn').textContent = '⛶';
+      if (document.fullscreenElement) {
+        document.exitFullscreen().catch(() => {});
+      }
+    }
+
+    function toggleFullscreen() {
+      const stage = document.getElementById('videoStage');
+      if (state.isPseudoFs || document.fullscreenElement) {
+        exitFullscreenSafe();
+        return;
+      }
+      if (stage.requestFullscreen && window.innerWidth >= 820) {
+        stage.requestFullscreen().catch(() => {
+          state.isPseudoFs = true;
+          stage.classList.add('pseudo-fs');
+          document.getElementById('fsBtn').textContent = '✕';
+        });
+      } else {
+        state.isPseudoFs = true;
+        stage.classList.add('pseudo-fs');
+        document.getElementById('fsBtn').textContent = '✕';
+      }
+    }
+
+    function cycleQuality() {
+      if (!state.hls || !state.hls.levels || !state.hls.levels.length) {
+        return showToast('Sifat avtomatik (Auto)');
+      }
+      const next = state.hls.currentLevel >= state.hls.levels.length - 1 ? -1 : state.hls.currentLevel + 1;
+      state.hls.currentLevel = next;
+      const lbl = next === -1 ? 'Auto' : (state.hls.levels[next].height + 'p');
+      showToast(`Video sifati: ${lbl}`);
+    }
+
+    function cycleBrightness() {
+      const levels = [100, 75, 55];
+      state.brightnessLevel = levels[(levels.indexOf(state.brightnessLevel) + 1) % levels.length];
+      document.getElementById('hlsVideo').style.filter = `brightness(${state.brightnessLevel}%)`;
+      document.getElementById('brightnessBtn').textContent = `☀ ${state.brightnessLevel}%`;
+    }
+
+    function cycleSleepTimer() {
+      const opts = [0, 15, 30, 60];
+      state.sleepMinutes = opts[(opts.indexOf(state.sleepMinutes) + 1) % opts.length];
+      clearTimeout(state.sleepTimerRef);
+      const btn = document.getElementById('sleepBtn');
+      if (state.sleepMinutes === 0) {
+        btn.textContent = '⏱ Taymer';
+        btn.classList.remove('active');
+        showToast('Uyqu taymeri o‘chirildi');
+      } else {
+        btn.textContent = `⏱ ${state.sleepMinutes} daq`;
+        btn.classList.add('active');
+        showToast(`Pleyer ${state.sleepMinutes} daqiqadan so‘ng yopiladi`);
+        state.sleepTimerRef = setTimeout(() => {
+          closePlayer();
+          showToast('Uyqu taymeri: efir to‘xtatildi');
+        }, state.sleepMinutes * 60000);
+      }
+    }
+
+    async function togglePiP() {
+      const video = document.getElementById('hlsVideo');
+      try {
+        if (document.pictureInPictureElement) await document.exitPictureInPicture();
+        else if (video.requestPictureInPicture) await video.requestPictureInPicture();
+        else showToast('Brauzer PiP rejimini qo‘llab-quvvatlamaydi');
+      } catch (e) {
+        showToast('PiP rejimini ochib bo‘lmadi');
+      }
+    }
+
+    function shareCurrentChannel() {
+      const ch = getAllChannels(true).find((c) => c.id === state.currentChannelId);
+      if (!ch) return;
+      const txt = `zEfir — ${ch.name}\n${ch.url}`;
+      copyTextSafe(txt);
+      showToast('Kanal ma’lumoti nusxalandi');
+    }
+
+    function toggleCurrentFav() {
+      if (state.currentChannelId) toggleFav(state.currentChannelId);
+    }
+
+    function toggleCurrentPin() {
+      if (state.currentChannelId) togglePin(state.currentChannelId);
+    }
+
+    function updatePlayerMetaButtons() {
+      const id = state.currentChannelId;
+      if (!id) return;
+      const t = I18N[state.lang] || I18N.uz;
+      const isFav = state.favs.includes(id);
+      const isPin = state.pins.includes(id);
+      const favBtn = document.getElementById('playerFavBtn');
+      const pinBtn = document.getElementById('playerPinBtn');
+      favBtn.textContent = isFav ? t.pFaved : t.pFav;
+      favBtn.classList.toggle('active', isFav);
+      pinBtn.textContent = isPin ? t.pPinned : t.pPin;
+      pinBtn.classList.toggle('active', isPin);
+    }
+
+    function showOverlayTemporarily() {
+      const ov = document.getElementById('ytOverlay');
+      ov.classList.remove('auto-hidden');
+      clearTimeout(state.overlayTimer);
+      state.overlayTimer = setTimeout(() => {
+        if (!document.getElementById('hlsVideo').paused) ov.classList.add('auto-hidden');
+      }, 3500);
+    }
+
+    function onStageTap() {
+      if (state.isMini) {
+        toggleMiniPlayer();
+        return;
+      }
+      if (state.isLocked) return;
+      const ov = document.getElementById('ytOverlay');
+      if (ov.classList.contains('auto-hidden')) showOverlayTemporarily();
+      else ov.classList.add('auto-hidden');
+    }
+
+    function renderPlayerDrawer(query) {
+      const q = (query || '').trim().toLowerCase();
+      const list = getAllChannels(false)
+        .filter((c) => !q || c.name.toLowerCase().includes(q) || (c.country || '').toLowerCase().includes(q))
+        .slice(0, 80);
+      const wrap = document.getElementById('playerDrawerList');
+      wrap.innerHTML = list.map((c) => `
+        <div class="drawer-ch-item ${c.id === state.currentChannelId ? 'active' : ''}" onclick="openChannel('${escHtml(c.id)}')">
+          ${renderChannelLogoHtml(c, 'drawer-ch-logo')}
+          <div style="min-width:0;flex:1;">
+            <div style="font-size:13px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escHtml(c.name)}</div>
+            <div style="font-size:11px;color:var(--text-muted);">#${c.num} • ${escHtml(c.cat)}</div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // Swipe left/right on video stage to switch channel
+    (function initPlayerSwipe() {
+      let sx = 0;
+      const stage = document.getElementById('videoStage');
+      stage.addEventListener('touchstart', (e) => { sx = e.changedTouches[0].clientX; }, { passive: true });
+      stage.addEventListener('touchend', (e) => {
+        if (state.isLocked || state.isMini) return;
+        const dx = e.changedTouches[0].clientX - sx;
+        if (Math.abs(dx) > 65) stepChannel(dx < 0 ? 1 : -1);
+      }, { passive: true });
+    })();
+
+    // =========================================================================
+    // EPG & CALENDAR
+    // =========================================================================
+    function renderEpg() {
+      const t = I18N[state.lang] || I18N.uz;
+      const wrap = document.getElementById('epgList');
+      wrap.innerHTML = EPG_SCHEDULE.map((item) => {
+        const rem = state.epgReminders.includes(item.id);
+        return `
+          <div class="epg-row">
+            <span class="epg-time">${item.time}</span>
+            <span class="epg-show">${escHtml(item.title)}</span>
+            <button type="button" class="pill-btn ${rem ? 'active' : ''}" onclick="toggleEpgReminder('${item.id}')">${rem ? t.remindOn : t.remindOff}</button>
+            <button type="button" class="pill-btn" onclick="openChannel('${item.chId}')">▶</button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function toggleEpgReminder(id) {
+      if (state.epgReminders.includes(id)) state.epgReminders = state.epgReminders.filter((x) => x !== id);
+      else state.epgReminders.push(id);
+      saveJSON('zefir_epg_rem', state.epgReminders);
+      renderEpg();
+      showToast('Eslatma yangilandi');
+    }
+
+    function renderCalendar() {
+      const t = I18N[state.lang] || I18N.uz;
+      const y = state.calYear;
+      const m = state.calMonth;
+      const months = t.months || ['Yanvar', 'Fevral', 'Mart', 'Aprel', 'May', 'Iyun', 'Iyul', 'Avgust', 'Sentabr', 'Oktabr', 'Noyabr', 'Dekabr'];
+      document.getElementById('calMonthLabel').textContent = `${months[m]} ${y}`;
+
+      const daysInMonth = new Date(y, m + 1, 0).getDate();
+      if (!state.calSelectedKey) {
+        const today = new Date();
+        state.calSelectedKey = `${today.getFullYear()}-${today.getMonth() + 1}-${today.getDate()}`;
+      }
+
+      const grid = document.getElementById('calGrid');
+      let html = '';
+      for (let d = 1; d <= daysInMonth; d++) {
+        const key = `${y}-${m + 1}-${d}`;
+        const hasNote = Boolean(state.calNotes[key]);
+        const isSel = state.calSelectedKey === key;
+        html += `<div class="cal-day ${isSel ? 'selected' : ''} ${hasNote ? 'has-note' : ''}" onclick="selectCalDay('${key}')">${d}</div>`;
+      }
+      grid.innerHTML = html;
+      document.getElementById('calSelectedLabel').textContent = `${t.calSel} ${state.calSelectedKey}`;
+      document.getElementById('calNoteInput').value = state.calNotes[state.calSelectedKey] || '';
+    }
+
+    function shiftCalMonth(delta) {
+      state.calMonth += delta;
+      if (state.calMonth < 0) { state.calMonth = 11; state.calYear--; }
+      if (state.calMonth > 11) { state.calMonth = 0; state.calYear++; }
+      renderCalendar();
+    }
+
+    function selectCalDay(key) {
+      state.calSelectedKey = key;
+      renderCalendar();
+    }
+
+    function saveCalNote() {
+      if (!state.calSelectedKey) return;
+      const val = document.getElementById('calNoteInput').value.trim();
+      if (val) state.calNotes[state.calSelectedKey] = val;
+      else delete state.calNotes[state.calSelectedKey];
+      saveJSON('zefir_cal_notes', state.calNotes);
+      renderCalendar();
+      showToast('Eslatma saqlandi');
+    }
+
+    // =========================================================================
+    // GADGET-TO-GADGET SYNC & JSON BACKUP
+    // =========================================================================
+    function buildSyncPayload() {
+      return {
+        favs: state.favs,
+        pins: state.pins,
+        hidden: state.hidden,
+        customChannels: state.customChannels,
+        urlOverrides: state.urlOverrides,
+        calNotes: state.calNotes
+      };
+    }
+
+    function encodeSyncPayload(obj) {
+      return btoa(unescape(encodeURIComponent(JSON.stringify(obj))));
+    }
+
+    function decodeSyncPayload(code) {
+      return JSON.parse(decodeURIComponent(escape(atob(code.trim()))));
+    }
+
+    function applySyncData(data) {
+      if (Array.isArray(data.favs)) { state.favs = data.favs; saveJSON('zefir_favs', state.favs); }
+      if (Array.isArray(data.pins)) { state.pins = data.pins; saveJSON('zefir_pins', state.pins); }
+      if (Array.isArray(data.hidden)) { state.hidden = data.hidden; saveJSON('zefir_hidden', state.hidden); }
+      if (Array.isArray(data.customChannels)) { state.customChannels = data.customChannels; saveJSON('zefir_custom', state.customChannels); }
+      if (data.urlOverrides && typeof data.urlOverrides === 'object') { state.urlOverrides = data.urlOverrides; saveJSON('zefir_overrides', state.urlOverrides); }
+      if (data.calNotes && typeof data.calNotes === 'object') { state.calNotes = data.calNotes; saveJSON('zefir_cal_notes', state.calNotes); }
+      renderAll();
+      renderCustomChList();
+    }
+
+    function openSyncModal() {
+      const code = encodeSyncPayload(buildSyncPayload());
+      document.getElementById('syncExportBox').value = code;
+      document.getElementById('syncImportBox').value = '';
+      document.getElementById('syncModal').classList.remove('hidden');
+    }
+
+    function closeSyncModal() {
+      document.getElementById('syncModal').classList.add('hidden');
+    }
+
+    function copySyncCode() {
+      const code = document.getElementById('syncExportBox').value;
+      copyTextSafe(code);
+      showToast('Sync kodi nusxalandi');
+    }
+
+    function copySyncLink() {
+      const code = document.getElementById('syncExportBox').value;
+      const base = location.href.split('#')[0];
+      copyTextSafe(`${base}#sync=${code}`);
+      showToast('Tayyor ko‘chirish havolasi nusxalandi');
+    }
+
+    function applySyncCodeFromInput() {
+      const raw = document.getElementById('syncImportBox').value.trim();
+      if (!raw) return showToast('Kod kiriting');
+      try {
+        const clean = raw.includes('#sync=') ? raw.split('#sync=')[1] : raw;
+        const data = decodeSyncPayload(clean);
+        applySyncData(data);
+        closeSyncModal();
+        showToast('✅ Barcha kanallar va sozlamalar ko‘chirildi!');
+      } catch (e) {
+        showToast('Kod noto‘g‘ri formatda');
+      }
+    }
+
+    function exportAppData() {
+      const blob = new Blob([JSON.stringify(buildSyncPayload(), null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'zefir-backup.json';
+      a.click();
+      showToast('Zaxira fayli yuklab olindi');
+    }
+
+    function importAppData(ev) {
+      const file = ev.target.files && ev.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          applySyncData(JSON.parse(reader.result));
+          showToast('✅ Zaxira fayli muvaffaqiyatli tiklandi');
+        } catch (e) {
+          showToast('JSON fayl xato');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function toggleVoiceInput() {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) return showToast('Brauzer ovozli qidiruvni qo‘llab-quvvatlamaydi');
+      const rec = new SR();
+      rec.lang = state.lang === 'ru' ? 'ru-RU' : (state.lang === 'en' ? 'en-US' : 'uz-UZ');
+      showToast('🎤 Gapiring...');
+      rec.onresult = (e) => {
+        const transcript = e.results[0][0].transcript;
+        document.getElementById('aiInput').value = transcript;
+        sendAiMessage();
+      };
+      rec.onerror = () => showToast('Ovozni tanib bo‘lmadi');
+      rec.start();
+    }
+
+    // Draggable Floating AI FAB
+    (function initDraggableAiFab() {
+      const fab = document.getElementById('aiFab');
+      let dragging = false, moved = false, startX = 0, startY = 0, origLeft = 0, origTop = 0;
+
+      fab.addEventListener('pointerdown', (e) => {
+        dragging = true;
+        moved = false;
+        startX = e.clientX;
+        startY = e.clientY;
+        const rect = fab.getBoundingClientRect();
+        origLeft = rect.left;
+        origTop = rect.top;
+        fab.setPointerCapture(e.pointerId);
+      });
+
+      fab.addEventListener('pointermove', (e) => {
+        if (!dragging) return;
+        const dx = e.clientX - startX;
+        const dy = e.clientY - startY;
+        if (Math.abs(dx) > 5 || Math.abs(dy) > 5) moved = true;
+        if (!moved) return;
+        const nx = Math.max(8, Math.min(window.innerWidth - fab.offsetWidth - 8, origLeft + dx));
+        const ny = Math.max(8, Math.min(window.innerHeight - fab.offsetHeight - 8, origTop + dy));
+        fab.style.left = nx + 'px';
+        fab.style.top = ny + 'px';
+        fab.style.right = 'auto';
+        fab.style.bottom = 'auto';
+      });
+
+      fab.addEventListener('pointerup', () => {
+        if (!dragging) return;
+        dragging = false;
+        if (!moved) toggleAiDrawer();
+      });
+    })();
+
+    // =========================================================================
+    // SMART TV / KEYBOARD REMOTE CONTROL (0-9 OSD, ESC, ARROWS)
+    // =========================================================================
+    (function initTvRemote() {
+      let digitBuf = '';
+      let digitTimer = null;
+
+      window.addEventListener('keydown', (e) => {
+        const tag = (e.target && e.target.tagName) || '';
+        if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+
+        if (e.key === 'Escape') {
+          if (!document.getElementById('playerModal').classList.contains('hidden')) closePlayer();
+          else if (!document.getElementById('aiDrawer').classList.contains('hidden')) toggleAiDrawer();
+          closeUrlEditor();
+          closeAutoM3uModal();
+          closeSyncModal();
+          return;
+        }
+
+        if (/^[0-9]$/.test(e.key)) {
+          digitBuf = (digitBuf + e.key).slice(-3);
+          const osd = document.getElementById('tvOsd');
+          osd.textContent = 'CH ' + digitBuf;
+          osd.classList.remove('hidden');
+          clearTimeout(digitTimer);
+          digitTimer = setTimeout(() => {
+            const targetNum = Number(digitBuf);
+            digitBuf = '';
+            osd.classList.add('hidden');
+            const found = getAllChannels(false).find((c) => c.num === targetNum);
+            if (found) openChannel(found.id);
+            else showToast(`#${targetNum} kanal topilmadi`);
+          }, 1100);
+          return;
+        }
+
+        const playerOpen = !document.getElementById('playerModal').classList.contains('hidden') && !state.isMini;
+        if (playerOpen) {
+          if (e.key === 'ArrowRight' || e.key === 'ChannelUp') stepChannel(1);
+          else if (e.key === 'ArrowLeft' || e.key === 'ChannelDown') stepChannel(-1);
+          else if (e.key === ' ') { e.preventDefault(); togglePlayPause(); }
+          else if (e.key === 'f' || e.key === 'F') toggleFullscreen();
+          else if (e.key === 'm' || e.key === 'M') toggleMute();
+        }
+      });
+    })();
+
+    // =========================================================================
+    // INITIALIZE APP & CHECK #sync= HASH
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      try {
+        if (location.hash && location.hash.startsWith('#sync=')) {
+          const code = location.hash.slice(6);
+          applySyncData(decodeSyncPayload(code));
+          history.replaceState(null, '', location.pathname + location.search);
+          showToast('✅ Gadjetlararo sozlamalar yuklandi!');
+        }
+      } catch (e) {}
+
+      applyTheme();
+      applyLang();
+      updateClock();
+      setInterval(updateClock, 1000);
+      autoLoadGlobalFreeChannels();
+    });
+  </script>
+</body>
+</html>
